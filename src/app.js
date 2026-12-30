@@ -4,7 +4,7 @@ applyThemes();
 const view = new ChartView(), draw = view.draw;
 let tf = store.get('tf', '5m'); if (!TF[tf]) tf = '5m';
 const list = new CoinList(openCoin);
-let engine = store.get('engine', 'tv');
+let engine = store.get('engine2', 'own');
 const tv = new TvChart($id('tvBox'), box => {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'fail'; d.append('График TradingView не загрузился. Проверьте интернет или блокировщик рекламы.');
   b.className = 'btn'; b.textContent = 'Открыть свой график'; b.onclick = () => setEngine('own'); d.append(b); box.replaceChildren(d);
@@ -15,10 +15,10 @@ function showChart() {
   if (engine === 'tv') { view.close(); tv.open(c.s, tf); } else { tv.close(); view.open(c.s, tf, c.tick); }
 }
 function syncEngine() {
-  const own = engine === 'own'; $id('tvBox').hidden = own; $id('work').hidden = $id('logBtn').hidden = !own;
+  const own = engine === 'own'; $id('tvBox').hidden = own; $id('work').hidden = !own; $id('logBtn').hidden = true;
   document.querySelectorAll('#engine button').forEach(b => { b.classList.toggle('on', b.dataset.e === engine); b.setAttribute('aria-pressed', b.dataset.e === engine); });
 }
-function setEngine(e) { if (e === engine) return; store.set('engine', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
+function setEngine(e) { if (e === engine) return; store.set('engine2', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
 document.querySelectorAll('#engine button').forEach(b => b.onclick = () => setEngine(b.dataset.e));
 syncEngine();
 
@@ -40,7 +40,7 @@ function renderTfs() {
   }));
 }
 renderTfs();
-let logOn = store.get('log', false);
+let logOn = false; // кнопка «Лог» пока скрыта
 const syncLog = () => { $id('logBtn').setAttribute('aria-pressed', logOn); view.log(logOn); }; syncLog();
 $id('logBtn').onclick = () => { store.set('log', logOn = !logOn); syncLog(); };
 $id('closeChart').onclick = closeCoin;
@@ -66,6 +66,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list.step(e.key === 'ArrowDown' ? 1 : -1); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && draw.sel) draw.remove(draw.sel);
   else if (e.code === 'KeyM') draw.setMagnet(!draw.magnet);
-  else if (/^Digit[1-6]$/.test(e.code)) draw.setTool(Object.keys(TOOLS)[+e.code[5]]);
+  else if (e.code === 'Digit1') draw.setTool('hray');
+  else if (e.code === 'Digit2') draw.setTool('vline');
 });
 list.start();

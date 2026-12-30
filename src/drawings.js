@@ -1,14 +1,16 @@
 /* Рисование поверх графика: линии, лучи, магнит, линейка на колёсике. */
 const TOOLS = {
   cursor: ['Курсор (Esc)', '<path d="M5 3l6 14 2-6 6-2z"/>'],
-  trend: ['Линия (1)', '<path d="M5 15L15 5"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>', 2],
-  ray: ['Луч (2)', '<path d="M5 15L18 2"/><circle cx="4" cy="16" r="1.6"/><circle cx="10.5" cy="9.5" r="1.6"/>', 2],
-  hline: ['Горизонтальная линия (3)', '<path d="M1 10h7M12 10h7"/><circle cx="10" cy="10" r="1.6"/>', 1],
-  hray: ['Горизонтальный луч (4)', '<path d="M6 10h13"/><circle cx="4" cy="10" r="1.6"/>', 1],
-  vline: ['Вертикальная линия (5)', '<path d="M10 1v7M10 12v7"/><circle cx="10" cy="10" r="1.6"/>', 1],
-  rect: ['Прямоугольник (6)', '<rect x="3" y="5" width="14" height="10"/>', 2],
+  trend: ['Линия', '<path d="M5 15L15 5"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>', 2],
+  ray: ['Луч', '<path d="M5 15L18 2"/><circle cx="4" cy="16" r="1.6"/><circle cx="10.5" cy="9.5" r="1.6"/>', 2],
+  hline: ['Горизонтальная линия', '<path d="M1 10h7M12 10h7"/><circle cx="10" cy="10" r="1.6"/>', 1],
+  hray: ['Горизонтальный луч (1)', '<path d="M6 10h13"/><circle cx="4" cy="10" r="1.6"/>', 1],
+  vline: ['Вертикальная линия (2)', '<path d="M10 1v7M10 12v7"/><circle cx="10" cy="10" r="1.6"/>', 1],
+  rect: ['Прямоугольник', '<rect x="3" y="5" width="14" height="10"/>', 2],
 };
-const SNAP_PX = 35, HIT_PX = 7;
+/* что показано на панели; остальные инструменты готовы, достаточно дописать сюда их имя */
+const TOOLBAR = ['hray', 'vline', 'magnet'];
+const HIT_PX = 7;
 const COLORS = ['#3d8bfd', '#f2b84b', '#2fb380', '#ef5b5b', '#b07cf0', '#8a929c'];
 
 class Drawings {
@@ -21,7 +23,7 @@ class Drawings {
     view.series.attachPrimitive({
       attached: p => { self.request = p.requestUpdate; },
       paneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: t => t.useMediaCoordinateSpace(s => self.paint(s.context, s.mediaSize)) }) }],
-      priceAxisViews: () => self.hidden ? [] : self.items.filter(d => d.type === 'hline').map(d => ({
+      priceAxisViews: () => self.hidden ? [] : self.items.filter(d => d.type === 'hline' || d.type === 'hray').map(d => ({
         coordinate: () => self.v.priceToY(d.p[0].price) ?? -100, text: () => self.v.fmt(d.p[0].price), textColor: () => '#fff', backColor: () => d.color,
       })),
     });
@@ -41,7 +43,7 @@ class Drawings {
     const l = this.v.xToLogical(x), bar = this.v.data[l];
     let price = this.v.yToPrice(y), snapped = false;
     if (this.magnet !== !!invert && bar) {
-      let best = SNAP_PX;
+      let best = Infinity; // сильный магнит: ближайшая из цен свечи на любом расстоянии
       for (const p of [bar.o, bar.h, bar.l, bar.c]) { const d = Math.abs(this.v.priceToY(p) - y); if (d < best) { best = d; price = p; snapped = true; } }
     }
     return { t: this.v.logicalToT(l), price, snapped };
@@ -200,20 +202,17 @@ class Drawings {
   escape() { if (this.tool !== 'cursor' || this.draft) { this.setTool('cursor'); return true; } if (this.sel) { this.select(null); return true; } return false; }
   buildToolbar() {
     const box = document.getElementById('tools'); this.btn = {};
-    const add = (id, title, path, fn) => { const b = document.createElement('button'); b.title = title; b.setAttribute('aria-label', title); b.innerHTML = `<svg viewBox="0 0 20 20">${path}</svg>`; b.onclick = () => { fn(); b.blur(); }; box.append(b); this.btn[id] = b; };
-    const hr = () => box.append(document.createElement('hr'));
-    for (const [id, [title, path]] of Object.entries(TOOLS)) add(id, title, path, () => this.setTool(id));
-    hr();
-    add('magnet', 'Магнит к OHLC (M). Ctrl временно переключает', '<path d="M4 3v7a6 6 0 0 0 12 0V3h-4v7a2 2 0 0 1-4 0V3zM4 6.5h4M12 6.5h4"/>', () => this.setMagnet(!this.magnet));
+    const add = (id, title, path, fn) => { if (!TOOLBAR.includes(id)) return; const b = document.createElement('button'); b.title = title; b.setAttribute('aria-label', title); b.innerHTML = `<svg viewBox="0 0 20 20">${path}</svg>`; b.onclick = () => { fn(); b.blur(); }; box.append(b); this.btn[id] = b; };
+    for (const [id, [title, path]] of Object.entries(TOOLS)) add(id, title, path, () => this.setTool(this.tool === id ? 'cursor' : id));
+    add('magnet', 'Сильный магнит вкл/выкл (M). Ctrl временно переключает', '<path d="M4 3v7a6 6 0 0 0 12 0V3h-4v7a2 2 0 0 1-4 0V3zM4 6.5h4M12 6.5h4"/>', () => this.setMagnet(!this.magnet));
     add('hide', 'Скрыть или показать рисунки', '<path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/>', () => { this.hidden = !this.hidden; this.select(null); this.syncToolbar(); this.redraw(); });
-    hr();
     add('undo', 'Отменить (Ctrl+Z)', '<path d="M7 4L3 8l4 4M3 8h9a5 5 0 0 1 0 9H8"/>', () => this.undo());
     add('clear', 'Удалить все рисунки монеты', '<path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8.5v5M11.5 8.5v5"/>', () => this.clear());
     this.syncToolbar();
   }
   syncToolbar() {
-    for (const id in TOOLS) this.btn[id].classList.toggle('on', id === this.tool);
-    for (const [id, on] of [['magnet', this.magnet], ['hide', this.hidden]]) { this.btn[id].classList.toggle('on', on); this.btn[id].setAttribute('aria-pressed', on); }
+    for (const id in TOOLS) this.btn[id]?.classList.toggle('on', id === this.tool);
+    for (const [id, on] of [['magnet', this.magnet], ['hide', this.hidden]]) { this.btn[id]?.classList.toggle('on', on); this.btn[id]?.setAttribute('aria-pressed', on); }
   }
   select(d) {
     this.sel = d; const bar = document.getElementById('styleBar'); bar.hidden = !d; this.redraw(); if (!d) return;

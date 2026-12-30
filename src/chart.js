@@ -5,10 +5,10 @@ class ChartView {
     this.wrap = document.getElementById('chartWrap'); this.el = document.getElementById('chart'); this.data = []; this.step = 300; this.shift = 0; this.prec = 2;
     this.chart = L.createChart(this.el, {
       autoSize: true, crosshair: { mode: L.CrosshairMode.Normal }, localization: { locale: 'ru-RU' },
-      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 12, borderVisible: false }, rightPriceScale: { borderVisible: false, scaleMargins: { top: .1, bottom: .22 } },
+      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 12, borderVisible: false }, rightPriceScale: { borderVisible: false, scaleMargins: { top: .1, bottom: .1 } },
     });
     this.series = this.chart.addSeries(L.CandlestickSeries, { borderVisible: false });
-    this.vol = this.chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    this.vol = this.chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, visible: false, lastValueVisible: false, priceLineVisible: false });
     this.chart.priceScale('vol').applyOptions({ scaleMargins: { top: .84, bottom: 0 } });
     this.draw = new Drawings(this);
     this.theme(); document.addEventListener('themechange', () => this.theme());
@@ -47,9 +47,12 @@ class ChartView {
     try {
       const d = await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
       if (!d.length) return this.message('Нет данных по этой монете');
+      // дождаться, пока панель графика выедет: на узком холсте библиотека сжимает свечи до минимума
+      for (let w = -1, i = 0; i < 20 && (this.el.clientWidth !== w || w < 100); i++) { w = this.el.clientWidth; await sleep(50); }
+      if (ctl.signal.aborted) return;
       this.data = d; this.message(null); this.setAll();
       this.chart.priceScale('right').applyOptions({ autoScale: true });
-      this.chart.timeScale().setVisibleLogicalRange({ from: d.length - 160, to: d.length + 12 });
+      this.chart.timeScale().applyOptions({ barSpacing: 7, rightOffset: 12 }); this.chart.timeScale().scrollToPosition(12, false);
       let first = true;
       this.ws = stream(`${symbol.toLowerCase()}@kline_${tf}`, m => { const k = m.k; if (k) this.push({ t: k.t / 1000, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.q }); },
         () => { if (!first) this.poll(true); first = false; });
@@ -83,7 +86,7 @@ class ChartView {
   /* вид */
   theme() {
     const c = this.colors = chartColors();
-    this.chart.applyOptions({ layout: { background: { color: c.bg }, textColor: c.text }, grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } } });
+    this.chart.applyOptions({ layout: { background: { color: c.bg }, textColor: c.text }, grid: { vertLines: { visible: false }, horzLines: { visible: false } } });
     this.series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
     if (this.data.length) this.vol.setData(this.data.map(b => this.volBar(b)));
     this.legend();

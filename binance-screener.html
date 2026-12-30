@@ -74,7 +74,7 @@ main.open .wide{display:none}
 .tfs button{border:0;background:none;padding:5px 8px;border-radius:4px;cursor:pointer;color:var(--muted)}
 .tfs button:hover{background:var(--hover)}.tfs button.on{color:var(--accent);background:var(--sel)}
 .work{flex:1;min-height:0;display:flex}
-.tools{flex:none;width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+.tools{flex:none;width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
 .tools button{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:5px;background:none;color:var(--muted);cursor:pointer}
 .tools button:hover{background:var(--hover);color:var(--text)}
 .tools button.on{background:var(--sel);color:var(--accent)}
@@ -84,7 +84,7 @@ main.open .wide{display:none}
 #chart{position:absolute;inset:0;touch-action:none}
 #chartWrap.drawing canvas{cursor:crosshair!important}
 #chartWrap.hover canvas{cursor:pointer!important}
-#ohlc{position:absolute;left:10px;top:8px;z-index:3;pointer-events:none;font-size:12px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 10px;right:90px}
+#ohlc{display:none!important;position:absolute;left:10px;top:8px;z-index:3;pointer-events:none;font-size:12px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 10px;right:90px}
 #styleBar{position:absolute;z-index:5;top:34px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 18px #0005}
 #styleBar button{height:26px;min-width:26px;padding:0 4px;border:1px solid transparent;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center}
 #styleBar button:hover{background:var(--hover)}#styleBar button.on{border-color:var(--accent)}
@@ -107,6 +107,7 @@ main.open .wide{display:none}
 #tvBox .fail{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--muted);text-align:center;padding:20px}
 #engine{margin-bottom:4px;gap:4px}#engine button{border:1px solid var(--line)}
 #closeChart{position:sticky;right:0;background:var(--panel);flex:none}#closeChart:hover{background:var(--hover)}
+@media(max-width:800px){#styleBar button:has(i){display:none}#styleBar{top:8px}}
 </style>
 </head>
 <body>
@@ -133,11 +134,11 @@ main.open .wide{display:none}
     <p id="calcNote"></p>
   </div>
   <div id="themePop" class="pop" hidden>
-    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Магнит, линейка на колёсике, рисунки сохраняются">Свой</button></div>
+    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Рисование, магнит, линейка на колёсике">Свой</button></div>
     <h3>Тема сайта</h3><div id="uiThemes" class="swatches"></div>
     <h3>Тема графика</h3><div id="chartThemes" class="swatches"></div>
     <div id="customColors" class="custom" hidden>
-      <label>Фон <input type="color" data-c="bg"></label><label>Сетка <input type="color" data-c="grid"></label>
+      <label>Фон <input type="color" data-c="bg"></label>
       <label>Текст <input type="color" data-c="text"></label><label>Рост <input type="color" data-c="up"></label>
       <label>Падение <input type="color" data-c="down"></label>
     </div>
@@ -154,13 +155,13 @@ main.open .wide{display:none}
     </div>
     <div id="tvBox" hidden></div>
     <div class="work" id="work">
-      <div id="tools" class="tools" role="toolbar" aria-label="Рисование"></div>
       <div id="chartWrap">
         <div id="chart"></div>
         <div id="ohlc"></div>
         <div id="styleBar" hidden></div>
         <div id="chartMsg" hidden></div>
       </div>
+      <div id="tools" class="tools" role="toolbar" aria-label="Рисование"></div>
     </div>
   </section>
   <section id="listPane" aria-label="Монеты">
@@ -322,14 +323,16 @@ function fmtDur(s) {
 /* Рисование поверх графика: линии, лучи, магнит, линейка на колёсике. */
 const TOOLS = {
   cursor: ['Курсор (Esc)', '<path d="M5 3l6 14 2-6 6-2z"/>'],
-  trend: ['Линия (1)', '<path d="M5 15L15 5"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>', 2],
-  ray: ['Луч (2)', '<path d="M5 15L18 2"/><circle cx="4" cy="16" r="1.6"/><circle cx="10.5" cy="9.5" r="1.6"/>', 2],
-  hline: ['Горизонтальная линия (3)', '<path d="M1 10h7M12 10h7"/><circle cx="10" cy="10" r="1.6"/>', 1],
-  hray: ['Горизонтальный луч (4)', '<path d="M6 10h13"/><circle cx="4" cy="10" r="1.6"/>', 1],
-  vline: ['Вертикальная линия (5)', '<path d="M10 1v7M10 12v7"/><circle cx="10" cy="10" r="1.6"/>', 1],
-  rect: ['Прямоугольник (6)', '<rect x="3" y="5" width="14" height="10"/>', 2],
+  trend: ['Линия', '<path d="M5 15L15 5"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>', 2],
+  ray: ['Луч', '<path d="M5 15L18 2"/><circle cx="4" cy="16" r="1.6"/><circle cx="10.5" cy="9.5" r="1.6"/>', 2],
+  hline: ['Горизонтальная линия', '<path d="M1 10h7M12 10h7"/><circle cx="10" cy="10" r="1.6"/>', 1],
+  hray: ['Горизонтальный луч (1)', '<path d="M6 10h13"/><circle cx="4" cy="10" r="1.6"/>', 1],
+  vline: ['Вертикальная линия (2)', '<path d="M10 1v7M10 12v7"/><circle cx="10" cy="10" r="1.6"/>', 1],
+  rect: ['Прямоугольник', '<rect x="3" y="5" width="14" height="10"/>', 2],
 };
-const SNAP_PX = 35, HIT_PX = 7;
+/* что показано на панели; остальные инструменты готовы, достаточно дописать сюда их имя */
+const TOOLBAR = ['hray', 'vline', 'magnet'];
+const HIT_PX = 7;
 const COLORS = ['#3d8bfd', '#f2b84b', '#2fb380', '#ef5b5b', '#b07cf0', '#8a929c'];
 
 class Drawings {
@@ -342,7 +345,7 @@ class Drawings {
     view.series.attachPrimitive({
       attached: p => { self.request = p.requestUpdate; },
       paneViews: () => [{ zOrder: () => 'top', renderer: () => ({ draw: t => t.useMediaCoordinateSpace(s => self.paint(s.context, s.mediaSize)) }) }],
-      priceAxisViews: () => self.hidden ? [] : self.items.filter(d => d.type === 'hline').map(d => ({
+      priceAxisViews: () => self.hidden ? [] : self.items.filter(d => d.type === 'hline' || d.type === 'hray').map(d => ({
         coordinate: () => self.v.priceToY(d.p[0].price) ?? -100, text: () => self.v.fmt(d.p[0].price), textColor: () => '#fff', backColor: () => d.color,
       })),
     });
@@ -362,7 +365,7 @@ class Drawings {
     const l = this.v.xToLogical(x), bar = this.v.data[l];
     let price = this.v.yToPrice(y), snapped = false;
     if (this.magnet !== !!invert && bar) {
-      let best = SNAP_PX;
+      let best = Infinity; // сильный магнит: ближайшая из цен свечи на любом расстоянии
       for (const p of [bar.o, bar.h, bar.l, bar.c]) { const d = Math.abs(this.v.priceToY(p) - y); if (d < best) { best = d; price = p; snapped = true; } }
     }
     return { t: this.v.logicalToT(l), price, snapped };
@@ -521,20 +524,17 @@ class Drawings {
   escape() { if (this.tool !== 'cursor' || this.draft) { this.setTool('cursor'); return true; } if (this.sel) { this.select(null); return true; } return false; }
   buildToolbar() {
     const box = document.getElementById('tools'); this.btn = {};
-    const add = (id, title, path, fn) => { const b = document.createElement('button'); b.title = title; b.setAttribute('aria-label', title); b.innerHTML = `<svg viewBox="0 0 20 20">${path}</svg>`; b.onclick = () => { fn(); b.blur(); }; box.append(b); this.btn[id] = b; };
-    const hr = () => box.append(document.createElement('hr'));
-    for (const [id, [title, path]] of Object.entries(TOOLS)) add(id, title, path, () => this.setTool(id));
-    hr();
-    add('magnet', 'Магнит к OHLC (M). Ctrl временно переключает', '<path d="M4 3v7a6 6 0 0 0 12 0V3h-4v7a2 2 0 0 1-4 0V3zM4 6.5h4M12 6.5h4"/>', () => this.setMagnet(!this.magnet));
+    const add = (id, title, path, fn) => { if (!TOOLBAR.includes(id)) return; const b = document.createElement('button'); b.title = title; b.setAttribute('aria-label', title); b.innerHTML = `<svg viewBox="0 0 20 20">${path}</svg>`; b.onclick = () => { fn(); b.blur(); }; box.append(b); this.btn[id] = b; };
+    for (const [id, [title, path]] of Object.entries(TOOLS)) add(id, title, path, () => this.setTool(this.tool === id ? 'cursor' : id));
+    add('magnet', 'Сильный магнит вкл/выкл (M). Ctrl временно переключает', '<path d="M4 3v7a6 6 0 0 0 12 0V3h-4v7a2 2 0 0 1-4 0V3zM4 6.5h4M12 6.5h4"/>', () => this.setMagnet(!this.magnet));
     add('hide', 'Скрыть или показать рисунки', '<path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/>', () => { this.hidden = !this.hidden; this.select(null); this.syncToolbar(); this.redraw(); });
-    hr();
     add('undo', 'Отменить (Ctrl+Z)', '<path d="M7 4L3 8l4 4M3 8h9a5 5 0 0 1 0 9H8"/>', () => this.undo());
     add('clear', 'Удалить все рисунки монеты', '<path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8.5v5M11.5 8.5v5"/>', () => this.clear());
     this.syncToolbar();
   }
   syncToolbar() {
-    for (const id in TOOLS) this.btn[id].classList.toggle('on', id === this.tool);
-    for (const [id, on] of [['magnet', this.magnet], ['hide', this.hidden]]) { this.btn[id].classList.toggle('on', on); this.btn[id].setAttribute('aria-pressed', on); }
+    for (const id in TOOLS) this.btn[id]?.classList.toggle('on', id === this.tool);
+    for (const [id, on] of [['magnet', this.magnet], ['hide', this.hidden]]) { this.btn[id]?.classList.toggle('on', on); this.btn[id]?.setAttribute('aria-pressed', on); }
   }
   select(d) {
     this.sel = d; const bar = document.getElementById('styleBar'); bar.hidden = !d; this.redraw(); if (!d) return;
@@ -557,10 +557,10 @@ class ChartView {
     this.wrap = document.getElementById('chartWrap'); this.el = document.getElementById('chart'); this.data = []; this.step = 300; this.shift = 0; this.prec = 2;
     this.chart = L.createChart(this.el, {
       autoSize: true, crosshair: { mode: L.CrosshairMode.Normal }, localization: { locale: 'ru-RU' },
-      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 12, borderVisible: false }, rightPriceScale: { borderVisible: false, scaleMargins: { top: .1, bottom: .22 } },
+      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 12, borderVisible: false }, rightPriceScale: { borderVisible: false, scaleMargins: { top: .1, bottom: .1 } },
     });
     this.series = this.chart.addSeries(L.CandlestickSeries, { borderVisible: false });
-    this.vol = this.chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    this.vol = this.chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, visible: false, lastValueVisible: false, priceLineVisible: false });
     this.chart.priceScale('vol').applyOptions({ scaleMargins: { top: .84, bottom: 0 } });
     this.draw = new Drawings(this);
     this.theme(); document.addEventListener('themechange', () => this.theme());
@@ -599,9 +599,12 @@ class ChartView {
     try {
       const d = await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
       if (!d.length) return this.message('Нет данных по этой монете');
+      // дождаться, пока панель графика выедет: на узком холсте библиотека сжимает свечи до минимума
+      for (let w = -1, i = 0; i < 20 && (this.el.clientWidth !== w || w < 100); i++) { w = this.el.clientWidth; await sleep(50); }
+      if (ctl.signal.aborted) return;
       this.data = d; this.message(null); this.setAll();
       this.chart.priceScale('right').applyOptions({ autoScale: true });
-      this.chart.timeScale().setVisibleLogicalRange({ from: d.length - 160, to: d.length + 12 });
+      this.chart.timeScale().applyOptions({ barSpacing: 7, rightOffset: 12 }); this.chart.timeScale().scrollToPosition(12, false);
       let first = true;
       this.ws = stream(`${symbol.toLowerCase()}@kline_${tf}`, m => { const k = m.k; if (k) this.push({ t: k.t / 1000, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.q }); },
         () => { if (!first) this.poll(true); first = false; });
@@ -635,7 +638,7 @@ class ChartView {
   /* вид */
   theme() {
     const c = this.colors = chartColors();
-    this.chart.applyOptions({ layout: { background: { color: c.bg }, textColor: c.text }, grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } } });
+    this.chart.applyOptions({ layout: { background: { color: c.bg }, textColor: c.text }, grid: { vertLines: { visible: false }, horzLines: { visible: false } } });
     this.series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
     if (this.data.length) this.vol.setData(this.data.map(b => this.volBar(b)));
     this.legend();
@@ -669,14 +672,14 @@ class TvChart {
     this.args = [symbol, tf]; clearTimeout(this.timer); this.timer = setTimeout(() => this.mount(), delay);
   }
   mount() {
-    const [symbol, tf] = this.args, c = chartColors(), key = [symbol, tf, c.bg, c.grid].join(); if (key === this.key) return;
+    const [symbol, tf] = this.args, c = chartColors(), key = [symbol, tf, c.bg].join(); if (key === this.key) return;
     this.key = key;
     const host = document.createElement('div'), inner = document.createElement('div'), s = document.createElement('script');
     host.className = 'tradingview-widget-container'; inner.className = 'tradingview-widget-container__widget';
     s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
     s.textContent = JSON.stringify({
       autosize: true, symbol: `BINANCE:${symbol}.P`, interval: TV_INTERVAL[tf], timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
-      theme: isDark(c.bg) ? 'dark' : 'light', backgroundColor: c.bg, gridColor: c.grid, style: '1', locale: 'ru',
+      theme: isDark(c.bg) ? 'dark' : 'light', backgroundColor: c.bg, gridColor: c.bg, style: '1', locale: 'ru',
       // только сам график: панели, легенда и объём TradingView скрыты
       hide_top_toolbar: true, hide_side_toolbar: true, hide_legend: true, hide_volume: true, withdateranges: false,
       save_image: false, allow_symbol_change: false, details: false, hotlist: false, calendar: false, support_host: 'https://www.tradingview.com',
@@ -833,7 +836,7 @@ applyThemes();
 const view = new ChartView(), draw = view.draw;
 let tf = store.get('tf', '5m'); if (!TF[tf]) tf = '5m';
 const list = new CoinList(openCoin);
-let engine = store.get('engine', 'tv');
+let engine = store.get('engine2', 'own');
 const tv = new TvChart($id('tvBox'), box => {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'fail'; d.append('График TradingView не загрузился. Проверьте интернет или блокировщик рекламы.');
   b.className = 'btn'; b.textContent = 'Открыть свой график'; b.onclick = () => setEngine('own'); d.append(b); box.replaceChildren(d);
@@ -844,10 +847,10 @@ function showChart() {
   if (engine === 'tv') { view.close(); tv.open(c.s, tf); } else { tv.close(); view.open(c.s, tf, c.tick); }
 }
 function syncEngine() {
-  const own = engine === 'own'; $id('tvBox').hidden = own; $id('work').hidden = $id('logBtn').hidden = !own;
+  const own = engine === 'own'; $id('tvBox').hidden = own; $id('work').hidden = !own; $id('logBtn').hidden = true;
   document.querySelectorAll('#engine button').forEach(b => { b.classList.toggle('on', b.dataset.e === engine); b.setAttribute('aria-pressed', b.dataset.e === engine); });
 }
-function setEngine(e) { if (e === engine) return; store.set('engine', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
+function setEngine(e) { if (e === engine) return; store.set('engine2', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
 document.querySelectorAll('#engine button').forEach(b => b.onclick = () => setEngine(b.dataset.e));
 syncEngine();
 
@@ -869,7 +872,7 @@ function renderTfs() {
   }));
 }
 renderTfs();
-let logOn = store.get('log', false);
+let logOn = false; // кнопка «Лог» пока скрыта
 const syncLog = () => { $id('logBtn').setAttribute('aria-pressed', logOn); view.log(logOn); }; syncLog();
 $id('logBtn').onclick = () => { store.set('log', logOn = !logOn); syncLog(); };
 $id('closeChart').onclick = closeCoin;
@@ -895,7 +898,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list.step(e.key === 'ArrowDown' ? 1 : -1); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && draw.sel) draw.remove(draw.sel);
   else if (e.code === 'KeyM') draw.setMagnet(!draw.magnet);
-  else if (/^Digit[1-6]$/.test(e.code)) draw.setTool(Object.keys(TOOLS)[+e.code[5]]);
+  else if (e.code === 'Digit1') draw.setTool('hray');
+  else if (e.code === 'Digit2') draw.setTool('vline');
 });
 list.start();
 

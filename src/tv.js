@@ -11,14 +11,14 @@ class TvChart {
     this.args = [symbol, tf]; clearTimeout(this.timer); this.timer = setTimeout(() => this.mount(), delay);
   }
   mount() {
-    const [symbol, tf] = this.args, c = chartColors(), key = [symbol, tf, c.bg, c.grid].join(); if (key === this.key) return;
+    const [symbol, tf] = this.args, c = chartColors(), key = [symbol, tf, c.bg].join(); if (key === this.key) return;
     this.key = key;
     const host = document.createElement('div'), inner = document.createElement('div'), s = document.createElement('script');
     host.className = 'tradingview-widget-container'; inner.className = 'tradingview-widget-container__widget';
     s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
     s.textContent = JSON.stringify({
       autosize: true, symbol: `BINANCE:${symbol}.P`, interval: TV_INTERVAL[tf], timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
-      theme: isDark(c.bg) ? 'dark' : 'light', backgroundColor: c.bg, gridColor: c.grid, style: '1', locale: 'ru',
+      theme: isDark(c.bg) ? 'dark' : 'light', backgroundColor: c.bg, gridColor: c.bg, style: '1', locale: 'ru',
       // только сам график: панели, легенда и объём TradingView скрыты
       hide_top_toolbar: true, hide_side_toolbar: true, hide_legend: true, hide_volume: true, withdateranges: false,
       save_image: false, allow_symbol_change: false, details: false, hotlist: false, calendar: false, support_host: 'https://www.tradingview.com',
