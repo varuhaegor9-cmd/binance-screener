@@ -86,14 +86,17 @@
         <label>На рост <select data-a="up" id="sndUp"></select></label>
         <label>На падение <select data-a="down" id="sndDown"></select></label>
         <label>Громкость <input data-a="loud" type="range" min="0" max="100" step="5"></label>
-        <h3>Полоска поверх сайта</h3>
+        <h3 id="overTitle">Полоска поверх сайта</h3>
         <label>Показывать <input data-a="show" type="checkbox"></label>
+        <label id="monRow" hidden>Монитор <select data-a="mon" id="aMon"></select></label>
         <label>Прозрачность фона <input data-a="clear" type="range" min="0" max="100" step="5"></label>
         <label>Размер <input data-a="size" type="range" min="11" max="32" step="1"></label>
         <label>Место внизу <select data-a="pos"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+        <label>Отступ снизу, px <input data-a="bottom" type="number" min="0" max="400"></label>
+        <label>Отступ сбоку, px <input data-a="side" type="number" min="0" max="3000"></label>
         <label title="0 = пока не нажмёте">Держать, сек <input data-a="hold" type="number" min="0" max="3600"></label>
         <label>Сразу не больше <input data-a="max" type="number" min="1" max="10"></label>
-        <button id="popout" class="btn"></button><p id="popNote"></p>
+        <p id="getApp">Поверх других программ и на любом мониторе: <a href="https://github.com/varuhaegor9-cmd/binance-screener/releases/latest/download/pingScreener.exe">скачать для Windows</a></p>
       </div>
     </section>
     <div class="row head" id="head"></div>

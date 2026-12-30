@@ -1,0 +1,38 @@
+{
+  "name": "pingscreener",
+  "productName": "pingScreener",
+  "version": "1.0.0",
+  "description": "pingScreener: импульсы Binance Futures поверх всех окон",
+  "author": "pingScreener",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64 --publish never"
+  },
+  "build": {
+    "appId": "app.pingscreener.desktop",
+    "files": [
+      "main.js",
+      "preload.js",
+      "overlay.html",
+      "overlay-preload.js",
+      "bounds.js",
+      "site.html"
+    ],
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ],
+    "win": {
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "pingScreener.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}
