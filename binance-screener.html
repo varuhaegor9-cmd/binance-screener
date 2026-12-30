@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Скринер Binance Futures</title>
+<title>pingScreener</title>
+<meta name="apple-mobile-web-app-title" content="pingScreener">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -112,7 +113,7 @@ main.open .wide{display:none}
 </head>
 <body>
 <header class="top">
-  <div class="brand">Скринер <b>Futures</b></div>
+  <div class="brand">ping<b>Screener</b></div>
   <input id="search" class="search" type="search" placeholder="Монета  /" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
   <div class="filters" id="filters">
     <fieldset><legend>Объём 24ч, млн $</legend><input data-f="volMin" type="number" min="0" step="any" placeholder="от" aria-label="Объём от"><input data-f="volMax" type="number" min="0" step="any" placeholder="до" aria-label="Объём до"></fieldset>
@@ -858,11 +859,11 @@ function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
   const was = main.classList.contains('open'); if (was && list.active === s) return;
   main.classList.add('open'); $id('chartPane').inert = false;
-  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – скринер Futures';
+  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – pingScreener';
   const el = list.setActive(s); if (!was) requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' }));
   store.set('last', s); showChart();
 }
-function closeCoin() { main.classList.remove('open'); $id('chartPane').inert = true; view.close(); tv.close(); draw.setTool('cursor'); draw.select(null); list.setActive(null); store.set('last', null); document.title = 'Скринер Binance Futures'; }
+function closeCoin() { main.classList.remove('open'); $id('chartPane').inert = true; view.close(); tv.close(); draw.setTool('cursor'); draw.select(null); list.setActive(null); store.set('last', null); document.title = 'pingScreener'; }
 list.ready = () => { const s = store.get('last', null); if (s) openCoin(s); };
 
 function renderTfs() {

@@ -1,6 +1,6 @@
-# Скринер Binance Futures
+# pingScreener
 
-Сайт: https://varuhaegor9-cmd.github.io/binance-screener/ (после включения GitHub Pages). Либо скачайте `binance-screener.html` и откройте в браузере на компьютере. Ключи API и сервер не нужны: данные идут из публичного API Binance прямо в браузер.
+Сайт: https://binance-screener-two.vercel.app. Либо скачайте `binance-screener.html` и откройте в браузере на компьютере. Ключи API и сервер не нужны: данные идут из публичного API Binance прямо в браузер.
 
 Исходники: `index.html` и `src/`. После правок запустите `node build.js`, он соберёт всё в один файл `binance-screener.html`.
 

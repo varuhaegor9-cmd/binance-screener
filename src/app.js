@@ -26,11 +26,11 @@ function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
   const was = main.classList.contains('open'); if (was && list.active === s) return;
   main.classList.add('open'); $id('chartPane').inert = false;
-  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – скринер Futures';
+  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – pingScreener';
   const el = list.setActive(s); if (!was) requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' }));
   store.set('last', s); showChart();
 }
-function closeCoin() { main.classList.remove('open'); $id('chartPane').inert = true; view.close(); tv.close(); draw.setTool('cursor'); draw.select(null); list.setActive(null); store.set('last', null); document.title = 'Скринер Binance Futures'; }
+function closeCoin() { main.classList.remove('open'); $id('chartPane').inert = true; view.close(); tv.close(); draw.setTool('cursor'); draw.select(null); list.setActive(null); store.set('last', null); document.title = 'pingScreener'; }
 list.ready = () => { const s = store.get('last', null); if (s) openCoin(s); };
 
 function renderTfs() {
