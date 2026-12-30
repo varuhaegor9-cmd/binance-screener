@@ -143,11 +143,33 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
 .item:hover{background:var(--hover)}.item span{color:var(--muted)}
 .item.back{margin:-6px 0 10px;padding:6px 0;font-weight:600}.item.back:hover{background:none;color:var(--accent)}
 @media(hover:none){.bar{height:42px}#profileBtn{width:42px;height:41px}.item{padding:12px}}
+
+.tabs{display:flex;height:100%}
+.tabs button{position:relative;display:flex;align-items:center;gap:5px;padding:0 9px;border:0;border-bottom:2px solid transparent;border-top:2px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.tabs button:hover{color:var(--text)}.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#tabImp.new:after{content:"";position:absolute;top:5px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--star)}
+#empty{position:static;padding:24px 20px}
+#imp{flex:none;display:flex;flex-direction:column;height:200px;border-bottom:1px solid var(--line)}
+.ihead{display:flex;align-items:center;gap:4px;height:30px;flex:none;padding:0 6px 0 10px}.ihead b{font-weight:600;margin-right:auto}
+#impGear{width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}#impGear:hover,#impGear[aria-expanded=true]{color:var(--accent)}
+#impGear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+#impRows{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#impNote{padding:8px 10px;color:var(--muted)}
+.irow{display:grid;grid-template-columns:60px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 48px;column-gap:8px;align-items:center;height:26px;padding:0 10px;cursor:pointer;font-variant-numeric:tabular-nums;max-width:560px}
+.irow:hover{background:var(--hover)}.irow.active{background:var(--sel)}
+.irow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--muted)}.irow span:nth-child(1){text-align:left}.irow span:nth-child(2){text-align:left;color:var(--text);font-weight:500}
+.irow span.up{color:var(--up)}.irow span.down{color:var(--down)}.irow.fresh span:nth-child(1){color:var(--text)}
+#impPop{position:fixed;z-index:40;width:270px}#impPop input,#impPop select{width:84px}#impReset{padding-left:0;margin-top:4px}
+@media(hover:none){.irow{height:34px}.ihead{height:38px}#impGear{width:38px;height:38px}}
+@media(max-width:800px){.tabs button span,.bar .status{font-size:0}.tabs button{padding:0 13px}.tabs svg{width:17px;height:17px}.bar{gap:8px}.bar .status:before{margin:0}main.open.imp #listPane{flex-basis:50%}main.open #imp{height:140px}}
+#impPop{width:300px}#impPop input,#impPop select{width:104px;height:28px;padding:0 6px}
 </style>
 </head>
 <body>
 <header class="bar" id="bar">
   <div class="brand">pingScreener</div>
+  <nav class="tabs"><button id="tabAll" title="Все монеты"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Монеты</span></button><button id="tabImp" title="Скринер импульсов"><svg viewBox="0 0 16 16"><path d="M9 1.5L3 9h4l-1 5.5L13 6.5H8.5z"/></svg><span>Импульсы</span></button></nav>
   <span id="status" class="status" data-s="wait">Подключение</span>
   <button id="profileBtn" data-pop="profilePop" aria-expanded="false" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.3"/><path d="M3.5 17c.6-3.5 3-5.2 6.5-5.2s5.9 1.7 6.5 5.2"/></svg></button>
   <div id="profilePop" class="pop" hidden>
@@ -206,9 +228,23 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
     </div>
   </section>
   <section id="listPane" aria-label="Монеты">
+    <section id="imp" aria-label="Импульсы" hidden>
+      <div class="ihead"><b>Импульсы</b><button id="impClear" class="btn">Очистить</button><button id="impGear" data-pop="impPop" aria-expanded="false" title="Фильтры импульсов" aria-label="Фильтры импульсов"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M8.6 2h2.8l.5 2.2 1.6.7 1.9-1.2 2 2-1.2 1.9.7 1.6 2.1.5v2.8l-2.2.5-.6 1.5 1.2 2-2 2-1.9-1.2-1.6.7-.5 2.1H8.6l-.5-2.2-1.6-.6-1.9 1.2-2-2 1.2-1.9-.7-1.6L1 11.4V8.6l2.2-.5.6-1.6-1.2-1.9 2-2 1.9 1.2 1.6-.7z"/></svg></button></div>
+      <div id="impRows" hidden></div><div id="impNote"></div>
+      <div id="impPop" class="pop" hidden>
+        <h3>Фильтры импульсов</h3>
+        <label>Движение от, % <input data-i="move" type="number" min="0.1" step="any"></label>
+        <label>За время <select data-i="win" id="impWin"></select></label>
+        <label>Направление <select data-i="dir"><option value="all">Любое</option><option value="up">Рост</option><option value="down">Падение</option></select></label>
+        <label>Объём 24ч от, млн $ <input data-i="vol" type="number" min="0" step="any"></label>
+        <label title="Минутный объём к среднему за 20 минут. 0 = не важно">Всплеск объёма от, раз <input data-i="rvol" type="number" min="0" step="any"></label>
+        <label title="Пока не пройдёт это время, монета не появится в списке второй раз">Повтор монеты через, мин <input data-i="again" type="number" min="0" step="any"></label>
+        <button id="impReset" class="btn">Вернуть как было</button>
+      </div>
+    </section>
     <div class="row head" id="head"></div>
-    <div id="rows"></div>
     <div id="empty" hidden></div>
+    <div id="rows"></div>
     <div class="foot" id="foot"></div>
   </section>
 </main>
@@ -817,7 +853,7 @@ class CoinList {
   }
   tickers(a) { for (const x of a) this.set(x.symbol, +x.lastPrice, +x.priceChangePercent, +x.quoteVolume); }
   mini(a) { this.status('live', 'Онлайн'); for (const x of a) this.set(x.s, +x.c, +x.o ? (x.c - x.o) / x.o * 100 : 0, +x.q); }
-  set(s, price, chg, vol) { const c = this.coins.get(s); if (!c) return; Object.assign(c, { price, chg, vol }); this.paint(c); }
+  set(s, price, chg, vol) { const c = this.coins.get(s); if (!c) return; Object.assign(c, { price, chg, vol }); this.paint(c); this.onPrice?.(c); }
   async pollTickers() {
     if (!this.ws || document.hidden || this.ws.alive(8000)) return;
     try { this.tickers(await api('/fapi/v1/ticker/24hr')); this.status('live', 'Онлайн, раз в 10 с'); } catch { this.status('err', 'Нет связи'); }
@@ -931,6 +967,86 @@ class CoinList {
 
 </script>
 <script>
+/* Скринер импульсов: монета попадает в список, если за короткое время прошла заданный процент. */
+const IMP_WINDOWS = { 10: '10 сек', 30: '30 сек', 60: '1 мин', 180: '3 мин', 300: '5 мин' };
+const IMP_DEFAULT = { move: 1.5, win: 60, dir: 'all', vol: 10, rvol: 0, again: 5 };
+
+class Impulses {
+  constructor(list, onOpen) {
+    this.list = list; this.onOpen = onOpen; this.events = []; this.hist = new Map(); this.lastTick = 0;
+    this.f = { ...IMP_DEFAULT, ...store.get('imp', {}) }; if (!IMP_WINDOWS[this.f.win]) this.f.win = 60;
+    this.box = document.getElementById('impRows'); this.bind(); this.render();
+    list.onPrice = (c, now) => this.tick(c, now);
+    setInterval(() => this.render(), 5000);
+  }
+  /* вызывается на каждое обновление цены */
+  tick(c, now = Date.now()) {
+    if (now - this.lastTick > 15000) this.hist.clear(); // был обрыв связи: старые цены не сравниваем
+    this.lastTick = now;
+    let h = this.hist.get(c.s); if (!h) this.hist.set(c.s, h = []);
+    h.push({ t: now, p: c.price });
+    const cut = now - this.f.win * 1000; while (h.length > 1 && h[1].t <= cut) h.shift(); // h[0] = цена на начало окна
+    let lo = h[0], hi = h[0]; for (const x of h) { if (x.p <= lo.p) lo = x; if (x.p >= hi.p) hi = x; }
+    this.check(c, (c.price - lo.p) / lo.p * 100, lo, now); this.check(c, (c.price - hi.p) / hi.p * 100, hi, now);
+  }
+  check(c, move, from, now) {
+    const f = this.f; if (Math.abs(move) < f.move || !move || (f.dir === 'up' && move < 0) || (f.dir === 'down' && move > 0) || (c.vol ?? 0) / 1e6 < f.vol) return;
+    const up = move > 0, quiet = Math.max(f.again * 60, f.win) * 1000;
+    let e = this.events.find(x => x.c === c && x.up === up && now - x.last < quiet);
+    if (!e) {
+      e = { c, up, t: now, move: 0, sec: 0, rvol: null, rvolAt: 0 }; this.events.unshift(e); this.events.length = Math.min(this.events.length, 50);
+      if (this.box.offsetParent === null) document.getElementById('tabImp').classList.add('new');
+    }
+    e.last = now; if (Math.abs(move) > Math.abs(e.move)) { e.move = move; e.sec = Math.max(1, Math.round((now - Math.max(from.t, now - f.win * 1000)) / 1000)); }
+    if (now - e.rvolAt > 20000) { e.rvolAt = now; this.volume(e); }
+    this.soon();
+  }
+  /* во сколько раз минутный объём выше среднего за предыдущие 20 минут */
+  async volume(e) {
+    try {
+      const b = await getBars(e.c.s, '1m', 22), base = b.slice(0, -2); if (!base.length) return;
+      const avg = base.reduce((s, x) => s + x.v, 0) / base.length; if (avg > 0) { e.rvol = Math.max(e.rvol ?? 0, ...b.slice(-2).map(x => x.v / avg)); this.soon(); }
+    } catch {}
+  }
+  pass(e) {
+    const f = this.f; return Math.abs(e.move) >= f.move && (f.dir === 'all' || (f.dir === 'up') === e.up) && (e.c.vol ?? 0) / 1e6 >= f.vol && (!f.rvol || (e.rvol ?? 0) >= f.rvol);
+  }
+  soon() { this.timer ??= setTimeout(() => { this.timer = null; this.render(); }, 250); }
+  render() {
+    const ev = this.events.filter(e => this.pass(e)), note = document.getElementById('impNote');
+    note.hidden = ev.length > 0; note.textContent = `Пока тихо. Жду движение от ${this.f.move}% за ${IMP_WINDOWS[this.f.win]}.`;
+    this.box.hidden = !ev.length;
+    this.box.replaceChildren(...ev.map(e => {
+      if (!e.el) {
+        e.el = document.createElement('div'); e.el.className = 'irow'; e.el.tabIndex = 0; e.el.dataset.s = e.c.s;
+        e.el.append(...[0, 1, 2, 3, 4].map(() => document.createElement('span')));
+        e.el.children[0].textContent = new Date(e.t).toLocaleTimeString('ru-RU'); e.el.children[1].textContent = e.c.base;
+      }
+      const [, , m, s, v] = e.el.children;
+      m.textContent = (e.up ? '+' : '') + e.move.toFixed(2) + '%'; m.className = e.up ? 'up' : 'down'; s.textContent = 'за ' + fmtDur(e.sec); v.textContent = e.rvol == null ? '–' : '×' + e.rvol.toFixed(1);
+      e.el.classList.toggle('fresh', Date.now() - e.last < 15000); e.el.classList.toggle('active', e.c.s === this.list.active); return e.el;
+    }));
+  }
+  bind() {
+    const $ = id => document.getElementById(id), open = e => { const r = e.target.closest('.irow'); if (r) { this.onOpen(r.dataset.s); this.render(); } };
+    this.box.addEventListener('click', open); this.box.addEventListener('keydown', e => { if (e.key === 'Enter') open(e); });
+    $('impWin').append(...Object.entries(IMP_WINDOWS).map(([k, v]) => new Option(v, k)));
+    const fields = [...document.querySelectorAll('#impPop [data-i]')], sync = () => fields.forEach(i => { i.value = this.f[i.dataset.i]; });
+    const save = () => { store.set('imp', this.f); this.render(); };
+    fields.forEach(i => i.onchange = () => {
+      const k = i.dataset.i;
+      if (k === 'dir') this.f.dir = i.value;
+      else { const v = Number(i.value); this.f[k] = i.value === '' || !Number.isFinite(v) ? IMP_DEFAULT[k] : Math.max(k === 'move' ? .1 : 0, v); }
+      if (k === 'win') this.hist.clear(); sync(); save();
+    });
+    $('impReset').onclick = () => { this.f = { ...IMP_DEFAULT }; this.hist.clear(); sync(); save(); };
+    $('impClear').onclick = () => { this.events = []; this.render(); };
+    sync();
+  }
+}
+
+</script>
+<script>
 /* Связывает список, график, меню и горячие клавиши. */
 const $id = id => document.getElementById(id), main = $id('main');
 applyThemes();
@@ -955,6 +1071,13 @@ function syncEngine() {
 function setEngine(e) { if (e === engine) return; store.set('engine2', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
 document.querySelectorAll('#engine button').forEach(b => b.onclick = () => setEngine(b.dataset.e));
 syncEngine();
+const imp = new Impulses(list, openCoin);
+function setTab(t) {
+  store.set('tab', t); $id('imp').hidden = t !== 'imp'; main.classList.toggle('imp', t === 'imp');
+  for (const [id, k] of [['tabAll', 'all'], ['tabImp', 'imp']]) { $id(id).classList.toggle('on', k === t); $id(id).setAttribute('aria-pressed', k === t); }
+  if (t === 'imp') $id('tabImp').classList.remove('new');
+}
+$id('tabAll').onclick = () => setTab('all'); $id('tabImp').onclick = () => setTab('imp'); setTab(store.get('tab', 'all'));
 
 function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
@@ -981,7 +1104,11 @@ $id('closeChart').onclick = closeCoin;
 
 /* всплывающие меню */
 const pops = [...document.querySelectorAll('[data-pop]')];
-const showPop = id => pops.forEach(b => { const on = b.dataset.pop === id; $id(b.dataset.pop).hidden = !on; b.setAttribute('aria-expanded', on); });
+const showPop = id => pops.forEach(b => { const on = b.dataset.pop === id; $id(b.dataset.pop).hidden = !on; b.setAttribute('aria-expanded', on); if (on && id === 'impPop') placeImpPop(); });
+function placeImpPop() { // рядом с шестерёнкой, но всегда целиком на экране
+  const p = $id('impPop'), r = $id('impGear').getBoundingClientRect();
+  p.style.right = Math.max(6, innerWidth - r.right) + 'px'; p.style.top = Math.max(6, Math.min(r.bottom + 2, innerHeight - p.offsetHeight - 6)) + 'px';
+}
 pops.forEach(b => b.onclick = () => showPop($id(b.dataset.pop).hidden ? b.dataset.pop : null));
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,[data-pop]')) showPop(null); }, true);
 

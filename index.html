@@ -11,6 +11,7 @@
 <body>
 <header class="bar" id="bar">
   <div class="brand">pingScreener</div>
+  <nav class="tabs"><button id="tabAll" title="Все монеты"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span>Монеты</span></button><button id="tabImp" title="Скринер импульсов"><svg viewBox="0 0 16 16"><path d="M9 1.5L3 9h4l-1 5.5L13 6.5H8.5z"/></svg><span>Импульсы</span></button></nav>
   <span id="status" class="status" data-s="wait">Подключение</span>
   <button id="profileBtn" data-pop="profilePop" aria-expanded="false" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.3"/><path d="M3.5 17c.6-3.5 3-5.2 6.5-5.2s5.9 1.7 6.5 5.2"/></svg></button>
   <div id="profilePop" class="pop" hidden>
@@ -69,9 +70,23 @@
     </div>
   </section>
   <section id="listPane" aria-label="Монеты">
+    <section id="imp" aria-label="Импульсы" hidden>
+      <div class="ihead"><b>Импульсы</b><button id="impClear" class="btn">Очистить</button><button id="impGear" data-pop="impPop" aria-expanded="false" title="Фильтры импульсов" aria-label="Фильтры импульсов"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M8.6 2h2.8l.5 2.2 1.6.7 1.9-1.2 2 2-1.2 1.9.7 1.6 2.1.5v2.8l-2.2.5-.6 1.5 1.2 2-2 2-1.9-1.2-1.6.7-.5 2.1H8.6l-.5-2.2-1.6-.6-1.9 1.2-2-2 1.2-1.9-.7-1.6L1 11.4V8.6l2.2-.5.6-1.6-1.2-1.9 2-2 1.9 1.2 1.6-.7z"/></svg></button></div>
+      <div id="impRows" hidden></div><div id="impNote"></div>
+      <div id="impPop" class="pop" hidden>
+        <h3>Фильтры импульсов</h3>
+        <label>Движение от, % <input data-i="move" type="number" min="0.1" step="any"></label>
+        <label>За время <select data-i="win" id="impWin"></select></label>
+        <label>Направление <select data-i="dir"><option value="all">Любое</option><option value="up">Рост</option><option value="down">Падение</option></select></label>
+        <label>Объём 24ч от, млн $ <input data-i="vol" type="number" min="0" step="any"></label>
+        <label title="Минутный объём к среднему за 20 минут. 0 = не важно">Всплеск объёма от, раз <input data-i="rvol" type="number" min="0" step="any"></label>
+        <label title="Пока не пройдёт это время, монета не появится в списке второй раз">Повтор монеты через, мин <input data-i="again" type="number" min="0" step="any"></label>
+        <button id="impReset" class="btn">Вернуть как было</button>
+      </div>
+    </section>
     <div class="row head" id="head"></div>
-    <div id="rows"></div>
     <div id="empty" hidden></div>
+    <div id="rows"></div>
     <div class="foot" id="foot"></div>
   </section>
 </main>
@@ -82,6 +97,7 @@
 <script src="src/chart.js"></script>
 <script src="src/tv.js"></script>
 <script src="src/list.js"></script>
+<script src="src/impulse.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

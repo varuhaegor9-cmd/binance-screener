@@ -29,7 +29,7 @@ class CoinList {
   }
   tickers(a) { for (const x of a) this.set(x.symbol, +x.lastPrice, +x.priceChangePercent, +x.quoteVolume); }
   mini(a) { this.status('live', 'Онлайн'); for (const x of a) this.set(x.s, +x.c, +x.o ? (x.c - x.o) / x.o * 100 : 0, +x.q); }
-  set(s, price, chg, vol) { const c = this.coins.get(s); if (!c) return; Object.assign(c, { price, chg, vol }); this.paint(c); }
+  set(s, price, chg, vol) { const c = this.coins.get(s); if (!c) return; Object.assign(c, { price, chg, vol }); this.paint(c); this.onPrice?.(c); }
   async pollTickers() {
     if (!this.ws || document.hidden || this.ws.alive(8000)) return;
     try { this.tickers(await api('/fapi/v1/ticker/24hr')); this.status('live', 'Онлайн, раз в 10 с'); } catch { this.status('err', 'Нет связи'); }

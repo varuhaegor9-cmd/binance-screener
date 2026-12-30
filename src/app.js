@@ -22,6 +22,13 @@ function syncEngine() {
 function setEngine(e) { if (e === engine) return; store.set('engine2', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
 document.querySelectorAll('#engine button').forEach(b => b.onclick = () => setEngine(b.dataset.e));
 syncEngine();
+const imp = new Impulses(list, openCoin);
+function setTab(t) {
+  store.set('tab', t); $id('imp').hidden = t !== 'imp'; main.classList.toggle('imp', t === 'imp');
+  for (const [id, k] of [['tabAll', 'all'], ['tabImp', 'imp']]) { $id(id).classList.toggle('on', k === t); $id(id).setAttribute('aria-pressed', k === t); }
+  if (t === 'imp') $id('tabImp').classList.remove('new');
+}
+$id('tabAll').onclick = () => setTab('all'); $id('tabImp').onclick = () => setTab('imp'); setTab(store.get('tab', 'all'));
 
 function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
@@ -48,7 +55,11 @@ $id('closeChart').onclick = closeCoin;
 
 /* всплывающие меню */
 const pops = [...document.querySelectorAll('[data-pop]')];
-const showPop = id => pops.forEach(b => { const on = b.dataset.pop === id; $id(b.dataset.pop).hidden = !on; b.setAttribute('aria-expanded', on); });
+const showPop = id => pops.forEach(b => { const on = b.dataset.pop === id; $id(b.dataset.pop).hidden = !on; b.setAttribute('aria-expanded', on); if (on && id === 'impPop') placeImpPop(); });
+function placeImpPop() { // рядом с шестерёнкой, но всегда целиком на экране
+  const p = $id('impPop'), r = $id('impGear').getBoundingClientRect();
+  p.style.right = Math.max(6, innerWidth - r.right) + 'px'; p.style.top = Math.max(6, Math.min(r.bottom + 2, innerHeight - p.offsetHeight - 6)) + 'px';
+}
 pops.forEach(b => b.onclick = () => showPop($id(b.dataset.pop).hidden ? b.dataset.pop : null));
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,[data-pop]')) showPop(null); }, true);
 
