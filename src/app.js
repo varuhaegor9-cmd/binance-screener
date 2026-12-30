@@ -22,7 +22,8 @@ function syncEngine() {
 function setEngine(e) { if (e === engine) return; store.set('engine2', engine = e); draw.setTool('cursor'); draw.select(null); syncEngine(); showChart(); }
 document.querySelectorAll('#engine button').forEach(b => b.onclick = () => setEngine(b.dataset.e));
 syncEngine();
-const imp = new Impulses(list, openCoin);
+const alerts = new Alerts(openCoin), imp = new Impulses(list, openCoin);
+imp.onNew = e => alerts.add(e); imp.onUpdate = () => alerts.draw();
 function setTab(t) {
   store.set('tab', t); $id('imp').hidden = t !== 'imp'; main.classList.toggle('imp', t === 'imp');
   for (const [id, k] of [['tabAll', 'all'], ['tabImp', 'imp']]) { $id(id).classList.toggle('on', k === t); $id(id).setAttribute('aria-pressed', k === t); }

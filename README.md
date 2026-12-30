@@ -11,6 +11,7 @@
 - `src/chart.js`: свой график
 - `src/drawings.js`: рисование, магнит, линейка
 - `src/impulse.js`: скринер импульсов
+- `src/alerts.js`: звуки и полоска поверх окна
 - `src/app.js`: меню и горячие клавиши
 
 График: TradingView Lightweight Charts (Apache 2.0, лицензия в `vendor/`).

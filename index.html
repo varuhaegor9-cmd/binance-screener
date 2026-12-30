@@ -82,6 +82,18 @@
         <label title="Минутный объём к среднему за 20 минут. 0 = не важно">Всплеск объёма от, раз <input data-i="rvol" type="number" min="0" step="any"></label>
         <label title="Пока не пройдёт это время, монета не появится в списке второй раз">Повтор монеты через, мин <input data-i="again" type="number" min="0" step="any"></label>
         <button id="impReset" class="btn">Вернуть как было</button>
+        <h3>Звук</h3>
+        <label>На рост <select data-a="up" id="sndUp"></select></label>
+        <label>На падение <select data-a="down" id="sndDown"></select></label>
+        <label>Громкость <input data-a="loud" type="range" min="0" max="100" step="5"></label>
+        <h3>Полоска поверх сайта</h3>
+        <label>Показывать <input data-a="show" type="checkbox"></label>
+        <label>Прозрачность фона <input data-a="clear" type="range" min="0" max="100" step="5"></label>
+        <label>Размер <input data-a="size" type="range" min="11" max="32" step="1"></label>
+        <label>Место внизу <select data-a="pos"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+        <label title="0 = пока не нажмёте">Держать, сек <input data-a="hold" type="number" min="0" max="3600"></label>
+        <label>Сразу не больше <input data-a="max" type="number" min="1" max="10"></label>
+        <button id="popout" class="btn"></button><p id="popNote"></p>
       </div>
     </section>
     <div class="row head" id="head"></div>
@@ -90,6 +102,7 @@
     <div class="foot" id="foot"></div>
   </section>
 </main>
+<div id="pills" class="pills" aria-live="polite"></div>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
 <script src="src/themes.js"></script>
 <script src="src/api.js"></script>
@@ -97,6 +110,7 @@
 <script src="src/chart.js"></script>
 <script src="src/tv.js"></script>
 <script src="src/list.js"></script>
+<script src="src/alerts.js"></script>
 <script src="src/impulse.js"></script>
 <script src="src/app.js"></script>
 </body>

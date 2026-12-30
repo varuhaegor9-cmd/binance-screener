@@ -155,3 +155,7 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
 @media(hover:none){.irow{height:34px}.ihead{height:38px}#impGear{width:38px;height:38px}}
 @media(max-width:800px){.tabs button span,.bar .status{font-size:0}.tabs button{padding:0 13px}.tabs svg{width:17px;height:17px}.bar{gap:8px}.bar .status:before{margin:0}main.open.imp #listPane{flex-basis:50%}main.open #imp{height:140px}}
 #impPop{width:300px}#impPop input,#impPop select{width:104px;height:28px;padding:0 6px}
+
+#impPop{max-height:min(75vh,560px)}#impPop input[type=range]{width:104px;padding:0;accent-color:var(--accent)}#impPop input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}#popout{padding-left:0}#popNote{margin:2px 0 0}#popNote:empty{display:none}
+#pills{position:fixed;z-index:35;bottom:calc(28px + env(safe-area-inset-bottom));pointer-events:none;align-items:flex-start;left:10px}#pills .pill{pointer-events:auto}
+#pills[data-pos=center]{left:50%;transform:translateX(-50%);align-items:center}#pills[data-pos=right]{left:auto;right:10px;align-items:flex-end}

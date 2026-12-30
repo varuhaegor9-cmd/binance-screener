@@ -26,7 +26,7 @@ class Impulses {
     let e = this.events.find(x => x.c === c && x.up === up && now - x.last < quiet);
     if (!e) {
       e = { c, up, t: now, move: 0, sec: 0, rvol: null, rvolAt: 0 }; this.events.unshift(e); this.events.length = Math.min(this.events.length, 50);
-      if (this.box.offsetParent === null) document.getElementById('tabImp').classList.add('new');
+      if (document.getElementById('imp').hidden) document.getElementById('tabImp').classList.add('new');
     }
     e.last = now; if (Math.abs(move) > Math.abs(e.move)) { e.move = move; e.sec = Math.max(1, Math.round((now - Math.max(from.t, now - f.win * 1000)) / 1000)); }
     if (now - e.rvolAt > 20000) { e.rvolAt = now; this.volume(e); }
@@ -44,7 +44,11 @@ class Impulses {
   }
   soon() { this.timer ??= setTimeout(() => { this.timer = null; this.render(); }, 250); }
   render() {
-    const ev = this.events.filter(e => this.pass(e)), note = document.getElementById('impNote');
+    const ev = this.events.filter(e => this.pass(e)); let changed = false;
+    // звук и полоска один раз на импульс, когда он прошёл все фильтры
+    for (const e of ev) if (!e.told && Date.now() - e.t < 10000) { e.told = true; this.onNew?.(e); } else if (e.shown !== e.move) changed = true;
+    ev.forEach(e => { e.shown = e.move; }); if (changed) this.onUpdate?.();
+    const note = document.getElementById('impNote');
     note.hidden = ev.length > 0; note.textContent = `Пока тихо. Жду движение от ${this.f.move}% за ${IMP_WINDOWS[this.f.win]}.`;
     this.box.hidden = !ev.length;
     this.box.replaceChildren(...ev.map(e => {
