@@ -9,8 +9,26 @@
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<header class="top" id="top">
+<header class="bar" id="bar">
   <div class="brand">pingScreener</div>
+  <span id="status" class="status" data-s="wait">Подключение</span>
+  <button id="profileBtn" data-pop="profilePop" aria-expanded="false" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.3"/><path d="M3.5 17c.6-3.5 3-5.2 6.5-5.2s5.9 1.7 6.5 5.2"/></svg></button>
+  <div id="profilePop" class="pop" hidden>
+    <button class="item" data-pop="themePop">Тема<span>›</span></button>
+  </div>
+  <div id="themePop" class="pop" hidden>
+    <button class="item back" data-pop="profilePop">‹ Тема</button>
+    <h3>Тема сайта</h3><div id="uiThemes" class="swatches"></div>
+    <h3>Тема графика</h3><div id="chartThemes" class="swatches"></div>
+    <div id="customColors" class="custom" hidden>
+      <label>Фон <input type="color" data-c="bg"></label>
+      <label>Текст <input type="color" data-c="text"></label><label>Рост <input type="color" data-c="up"></label>
+      <label>Падение <input type="color" data-c="down"></label>
+    </div>
+    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Рисование, магнит, линейка на колёсике">Свой</button></div>
+  </div>
+</header>
+<section class="top" id="top" aria-label="Поиск и фильтры">
   <input id="search" class="search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
   <div class="filters" id="filters">
     <fieldset><legend>Объём 24ч, млн $</legend><input data-f="volMin" type="number" min="0" step="any" placeholder="от" aria-label="Объём от"><input data-f="volMax" type="number" min="0" step="any" placeholder="до" aria-label="Объём до"></fieldset>
@@ -20,9 +38,7 @@
     <button id="resetFilters" class="btn">Сброс</button>
   </div>
   <div class="right">
-    <span id="status" class="status" data-s="wait">Подключение</span>
     <button class="btn" data-pop="calcPop" aria-expanded="false">Расчёт</button>
-    <button class="btn" data-pop="themePop" aria-expanded="false">Темы</button>
   </div>
   <div id="calcPop" class="pop" hidden>
     <h3>Как считать NATR и рендж</h3>
@@ -31,17 +47,7 @@
     <label>Рендж за, свечей <input id="mRange" type="number" min="1" max="98"></label>
     <p id="calcNote"></p>
   </div>
-  <div id="themePop" class="pop" hidden>
-    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Рисование, магнит, линейка на колёсике">Свой</button></div>
-    <h3>Тема сайта</h3><div id="uiThemes" class="swatches"></div>
-    <h3>Тема графика</h3><div id="chartThemes" class="swatches"></div>
-    <div id="customColors" class="custom" hidden>
-      <label>Фон <input type="color" data-c="bg"></label>
-      <label>Текст <input type="color" data-c="text"></label><label>Рост <input type="color" data-c="up"></label>
-      <label>Падение <input type="color" data-c="down"></label>
-    </div>
-  </div>
-</header>
+</section>
 <main id="main">
   <section id="chartPane" aria-label="График" inert>
     <div class="chartbar">

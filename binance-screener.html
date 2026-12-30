@@ -132,11 +132,40 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
 #engine button{border:0;padding:4px 6px}
 @media(hover:none){#rows .row .star:not(.on){opacity:.6}.row,main.open .row{height:34px}#rows .row,main.open #rows .row{contain-intrinsic-size:auto 34px}.chartbar{height:40px}.tfs button{padding:9px 8px}.tools{width:42px}.tools button{width:42px;height:42px}.search,.filters input,.pop input,.pop select{font-size:16px!important;height:32px}}
 @media(max-width:800px){main.open #listPane{flex-basis:32%}.filters input{width:54px}legend{width:104px}.filters{display:contents}.filters fieldset,fieldset{flex:0 0 100%}#favOnly{padding-left:0}}
+
+.bar{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:14px;height:32px;padding:0 6px 0 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bar .status{font-size:11px}
+#profileBtn{margin-left:auto;width:32px;height:31px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}
+#profileBtn:hover,#profileBtn[aria-expanded=true]{color:var(--accent)}
+#profileBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.bar .pop{right:6px;top:calc(100% + 1px)}#profilePop{width:170px;padding:4px 0}
+.item{display:flex;justify-content:space-between;width:100%;padding:8px 12px;border:0;background:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--hover)}.item span{color:var(--muted)}
+.item.back{margin:-6px 0 10px;padding:6px 0;font-weight:600}.item.back:hover{background:none;color:var(--accent)}
+@media(hover:none){.bar{height:42px}#profileBtn{width:42px;height:41px}.item{padding:12px}}
 </style>
 </head>
 <body>
-<header class="top" id="top">
+<header class="bar" id="bar">
   <div class="brand">pingScreener</div>
+  <span id="status" class="status" data-s="wait">Подключение</span>
+  <button id="profileBtn" data-pop="profilePop" aria-expanded="false" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.3"/><path d="M3.5 17c.6-3.5 3-5.2 6.5-5.2s5.9 1.7 6.5 5.2"/></svg></button>
+  <div id="profilePop" class="pop" hidden>
+    <button class="item" data-pop="themePop">Тема<span>›</span></button>
+  </div>
+  <div id="themePop" class="pop" hidden>
+    <button class="item back" data-pop="profilePop">‹ Тема</button>
+    <h3>Тема сайта</h3><div id="uiThemes" class="swatches"></div>
+    <h3>Тема графика</h3><div id="chartThemes" class="swatches"></div>
+    <div id="customColors" class="custom" hidden>
+      <label>Фон <input type="color" data-c="bg"></label>
+      <label>Текст <input type="color" data-c="text"></label><label>Рост <input type="color" data-c="up"></label>
+      <label>Падение <input type="color" data-c="down"></label>
+    </div>
+    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Рисование, магнит, линейка на колёсике">Свой</button></div>
+  </div>
+</header>
+<section class="top" id="top" aria-label="Поиск и фильтры">
   <input id="search" class="search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
   <div class="filters" id="filters">
     <fieldset><legend>Объём 24ч, млн $</legend><input data-f="volMin" type="number" min="0" step="any" placeholder="от" aria-label="Объём от"><input data-f="volMax" type="number" min="0" step="any" placeholder="до" aria-label="Объём до"></fieldset>
@@ -146,9 +175,7 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
     <button id="resetFilters" class="btn">Сброс</button>
   </div>
   <div class="right">
-    <span id="status" class="status" data-s="wait">Подключение</span>
     <button class="btn" data-pop="calcPop" aria-expanded="false">Расчёт</button>
-    <button class="btn" data-pop="themePop" aria-expanded="false">Темы</button>
   </div>
   <div id="calcPop" class="pop" hidden>
     <h3>Как считать NATR и рендж</h3>
@@ -157,17 +184,7 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
     <label>Рендж за, свечей <input id="mRange" type="number" min="1" max="98"></label>
     <p id="calcNote"></p>
   </div>
-  <div id="themePop" class="pop" hidden>
-    <h3>График</h3><div id="engine" class="tfs" role="group" aria-label="Чей график"><button data-e="tv">TradingView</button><button data-e="own" title="Рисование, магнит, линейка на колёсике">Свой</button></div>
-    <h3>Тема сайта</h3><div id="uiThemes" class="swatches"></div>
-    <h3>Тема графика</h3><div id="chartThemes" class="swatches"></div>
-    <div id="customColors" class="custom" hidden>
-      <label>Фон <input type="color" data-c="bg"></label>
-      <label>Текст <input type="color" data-c="text"></label><label>Рост <input type="color" data-c="up"></label>
-      <label>Падение <input type="color" data-c="down"></label>
-    </div>
-  </div>
-</header>
+</section>
 <main id="main">
   <section id="chartPane" aria-label="График" inert>
     <div class="chartbar">
@@ -858,7 +875,7 @@ class CoinList {
   }
   /* кнопка в углу таблицы открывает и прячет верхнюю панель */
   panelButton() {
-    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск, фильтры, темы'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
+    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск и фильтры'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
     b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M1.5 3h13L10 8.5v5l-4-2v-3z"/></svg>'; b.onclick = () => this.showPanel(top.hidden); return b;
   }
   showPanel(on) { document.getElementById('top').hidden = !on; this.panelBtn.setAttribute('aria-expanded', on); store.set('panel', on); }

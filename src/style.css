@@ -123,3 +123,14 @@ main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px
 #engine button{border:0;padding:4px 6px}
 @media(hover:none){#rows .row .star:not(.on){opacity:.6}.row,main.open .row{height:34px}#rows .row,main.open #rows .row{contain-intrinsic-size:auto 34px}.chartbar{height:40px}.tfs button{padding:9px 8px}.tools{width:42px}.tools button{width:42px;height:42px}.search,.filters input,.pop input,.pop select{font-size:16px!important;height:32px}}
 @media(max-width:800px){main.open #listPane{flex-basis:32%}.filters input{width:54px}legend{width:104px}.filters{display:contents}.filters fieldset,fieldset{flex:0 0 100%}#favOnly{padding-left:0}}
+
+.bar{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:14px;height:32px;padding:0 6px 0 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bar .status{font-size:11px}
+#profileBtn{margin-left:auto;width:32px;height:31px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}
+#profileBtn:hover,#profileBtn[aria-expanded=true]{color:var(--accent)}
+#profileBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.bar .pop{right:6px;top:calc(100% + 1px)}#profilePop{width:170px;padding:4px 0}
+.item{display:flex;justify-content:space-between;width:100%;padding:8px 12px;border:0;background:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--hover)}.item span{color:var(--muted)}
+.item.back{margin:-6px 0 10px;padding:6px 0;font-weight:600}.item.back:hover{background:none;color:var(--accent)}
+@media(hover:none){.bar{height:42px}#profileBtn{width:42px;height:41px}.item{padding:12px}}

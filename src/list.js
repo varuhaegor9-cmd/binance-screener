@@ -87,7 +87,7 @@ class CoinList {
   }
   /* кнопка в углу таблицы открывает и прячет верхнюю панель */
   panelButton() {
-    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск, фильтры, темы'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
+    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск и фильтры'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
     b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M1.5 3h13L10 8.5v5l-4-2v-3z"/></svg>'; b.onclick = () => this.showPanel(top.hidden); return b;
   }
   showPanel(on) { document.getElementById('top').hidden = !on; this.panelBtn.setAttribute('aria-expanded', on); store.set('panel', on); }
