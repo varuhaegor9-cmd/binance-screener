@@ -1,8 +1,8 @@
 /* Binance USDⓈ-M Futures: REST + WebSocket. Только публичные данные, ключи не нужны. */
 const REST = 'https://fapi.binance.com';
 const WS = 'wss://fstream.binance.com/market/ws/';
-const TF = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
-const TF_NAME = { '1m': '1м', '3m': '3м', '5m': '5м', '15m': '15м', '30m': '30м', '1h': '1ч', '4h': '4ч', '1d': '1д', '1w': '1н' };
+const TF = { '1s': 1, '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
+const TF_NAME = { '1s': '1с', '1m': '1м', '3m': '3м', '5m': '5м', '15m': '15м', '30m': '30м', '1h': '1ч', '4h': '4ч', '1d': '1д', '1w': '1н' };
 
 let pausedUntil = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -25,6 +25,22 @@ const isNetError = e => e.name === 'TypeError' || /load failed|failed to fetch|n
 const parseBar = k => ({ t: k[0] / 1000, o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] });
 const getBars = async (symbol, interval, limit, extra = {}, signal) =>
   (await api('/fapi/v1/klines', { symbol, interval, limit, ...extra }, signal)).map(parseBar);
+
+/* Секундные свечи. У фьючерсов Binance их нет, поэтому собираем из сделок (aggTrades). */
+const getTrades = async (symbol, extra, signal) => (await api('/fapi/v1/aggTrades', { symbol, limit: 1000, ...extra }, signal)).map(parseTrade);
+const parseTrade = x => ({ id: x.a, t: Math.floor(x.T / 1000), p: +x.p, q: +x.q });
+/* Дописывает сделку в массив свечей. Пустые секунды заполняются ценой закрытия. Возвращает индекс первой изменённой свечи. */
+function addTrade(bars, { t, p, q }) {
+  let last = bars[bars.length - 1], from = bars.length - 1;
+  if (last && t < last.t) return -1;
+  if (!last || t > last.t) {
+    from = bars.length;
+    if (last) for (let s = Math.max(last.t + 1, t - 600), c = last.c; s < t; s++) bars.push({ t: s, o: c, h: c, l: c, c, v: 0 });
+    bars.push(last = { t, o: p, h: p, l: p, c: p, v: 0 });
+  }
+  last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); last.c = p; last.v += p * q;
+  return from;
+}
 
 /* Самовосстанавливающийся поток. alive() = были ли сообщения за последние ms. */
 function stream(name, onData, onOpen) {
@@ -59,6 +75,6 @@ function calcRange(b, n) {
 const decimals = tick => { const s = String(tick); return s.includes('e-') ? +s.split('e-')[1] : (s.split('.')[1] || '').length; };
 const fmtBig = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0);
 function fmtDur(s) {
-  s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.round(s % 3600 / 60);
-  return [d && d + 'д', h && h + 'ч', m && m + 'м'].filter(Boolean).join(' ') || '0м';
+  s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s < 3600 ? s % 60 : 0;
+  return [d && d + 'д', h && h + 'ч', m && m + 'м', sec && sec + 'с'].filter(Boolean).join(' ') || '0м';
 }

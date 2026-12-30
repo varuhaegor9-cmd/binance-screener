@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>pingScreener</title>
 <meta name="apple-mobile-web-app-title" content="pingScreener">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 1v14M11 1v14' stroke='%23888'/%3E%3Cpath d='M3 5h4v7H3z' fill='%2336b37e'/%3E%3Cpath d='M9 3h4v6H9z' fill='%23ef5b5b'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -94,7 +95,6 @@ main.open .wide{display:none}
 #chartMsg{position:absolute;z-index:4;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted);pointer-events:none}
 #chartMsg button{pointer-events:auto;justify-self:center}
 @media(max-width:800px){
-  body:has(main.open) .top{display:none}
   .top{gap:6px 10px;padding:6px 8px}.filters{gap:6px 8px}.filters input{width:50px}.filters .btn,.right .btn{padding:0 8px}
   .right{margin-left:0}
   main.open{flex-direction:column}
@@ -109,18 +109,41 @@ main.open .wide{display:none}
 #engine{margin-bottom:4px;gap:4px}#engine button{border:1px solid var(--line)}
 #closeChart{position:sticky;right:0;background:var(--panel);flex:none}#closeChart:hover{background:var(--hover)}
 @media(max-width:800px){#styleBar button:has(i){display:none}#styleBar{top:8px}}
+
+/* плотный вид терминала: без плашек, рамок и скруглений там, где они ничего не значат */
+body{font-size:12px}
+.top{padding:7px 10px 8px;align-items:center}.brand{font-size:13px;font-weight:600}
+.search,.filters input,.pop input[type=number],.pop select{height:26px;border-radius:2px;background:transparent}
+.filters{align-items:center}.filters fieldset{align-items:center}legend{float:left;margin:0 6px 0 0;padding:0}
+.btn{height:26px;padding:0 6px;border-color:transparent;border-radius:2px;color:var(--muted)}.btn:hover{color:var(--text);background:none}
+.btn[aria-pressed=true],.btn[aria-expanded=true]{border-color:transparent;color:var(--accent)}
+.pop{border-radius:3px;box-shadow:none;padding:12px}.pop h3{font-size:12px;font-weight:600}.sw{border-radius:2px;border-color:transparent;padding:4px}.sw svg{border-radius:0}
+.row{height:28px;border-bottom:0}#rows .row{contain-intrinsic-size:auto 28px}
+.row>.sym{font-weight:500}.head{border-bottom:1px solid var(--line)}.head button{font-size:11px}
+main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px}main.open #listPane{flex-basis:350px}
+#rows .row.active{box-shadow:none}.star{font-size:12px}
+#rows .row .star:not(.on){opacity:0}#rows .row:hover .star,#rows .row:focus-within .star{opacity:1}
+.foot{padding:3px 10px;font-size:11px;border-top:0}
+#panelBtn{height:100%;padding:0;display:grid;place-items:center;overflow:visible}#panelBtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}#panelBtn.on svg{fill:currentColor}#panelBtn[aria-expanded=true]{color:var(--accent)}
+.chartbar{padding:0 10px;height:32px;scrollbar-width:none}.chartbar strong{font-size:13px}
+.tfs button{padding:5px 6px;border-radius:0}.tfs button:hover{background:none;color:var(--text)}.tfs button.on{background:none;color:var(--accent);font-weight:600}
+.tools{width:34px;padding:2px 0;gap:0;border-left:0}.tools button{border-radius:0}.tools button:hover,.tools button.on{background:none}.tools svg{width:18px;height:18px}
+#styleBar{border-radius:3px;box-shadow:none;padding:3px}
+#engine button{border:0;padding:4px 6px}
+@media(hover:none){#rows .row .star:not(.on){opacity:.6}.row,main.open .row{height:34px}#rows .row,main.open #rows .row{contain-intrinsic-size:auto 34px}.chartbar{height:40px}.tfs button{padding:9px 8px}.tools{width:42px}.tools button{width:42px;height:42px}.search,.filters input,.pop input,.pop select{font-size:16px!important;height:32px}}
+@media(max-width:800px){main.open #listPane{flex-basis:32%}.filters input{width:54px}legend{width:104px}.filters{display:contents}.filters fieldset,fieldset{flex:0 0 100%}#favOnly{padding-left:0}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">ping<b>Screener</b></div>
-  <input id="search" class="search" type="search" placeholder="Монета  /" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
+<header class="top" id="top">
+  <div class="brand">pingScreener</div>
+  <input id="search" class="search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
   <div class="filters" id="filters">
     <fieldset><legend>Объём 24ч, млн $</legend><input data-f="volMin" type="number" min="0" step="any" placeholder="от" aria-label="Объём от"><input data-f="volMax" type="number" min="0" step="any" placeholder="до" aria-label="Объём до"></fieldset>
     <fieldset><legend>NATR, %</legend><input data-f="natrMin" type="number" min="0" step="any" placeholder="от" aria-label="NATR от"><input data-f="natrMax" type="number" min="0" step="any" placeholder="до" aria-label="NATR до"></fieldset>
     <fieldset><legend id="rangeLegend">Рендж, %</legend><input data-f="rangeMin" type="number" min="0" step="any" placeholder="от" aria-label="Рендж от"><input data-f="rangeMax" type="number" min="0" step="any" placeholder="до" aria-label="Рендж до"></fieldset>
     <button id="favOnly" class="btn" aria-pressed="false" title="Только избранные">★</button>
-    <button id="resetFilters" class="btn">Сбросить</button>
+    <button id="resetFilters" class="btn">Сброс</button>
   </div>
   <div class="right">
     <span id="status" class="status" data-s="wait">Подключение</span>
@@ -152,7 +175,7 @@ main.open .wide{display:none}
       <div id="tfs" class="tfs"></div>
       <button id="logBtn" class="btn" aria-pressed="false" title="Логарифмическая шкала">Лог</button>
       <span class="grow"></span>
-      <button id="closeChart" class="btn" title="Закрыть график (Esc)">Закрыть</button>
+      <button id="closeChart" class="btn" title="Закрыть график (Esc)" aria-label="Закрыть график">✕</button>
     </div>
     <div id="tvBox" hidden></div>
     <div class="work" id="work">
@@ -190,7 +213,7 @@ const store = {
 };
 
 const UI_THEMES = {
-  graphite: { name: 'Графит', chart: 'graphite', dark: 1, bg: '#15171a', panel: '#1c1f23', line: '#2e3238', text: '#e3e5e8', muted: '#939aa3', hover: '#24282d', sel: '#2b3037', accent: '#e8b23a', up: '#36b37e', down: '#ef5b5b', star: '#e8b23a' },
+  graphite: { name: 'Графит', chart: 'graphite', dark: 1, bg: '#111213', panel: '#111213', line: '#26282a', text: '#d5d6d8', muted: '#85888c', hover: '#191b1c', sel: '#212325', accent: '#ffffff', up: '#36b37e', down: '#ef5b5b', star: '#e8b23a' },
   midnight: { name: 'Полночь', chart: 'midnight', dark: 1, bg: '#0c1322', panel: '#121b2e', line: '#23304a', text: '#dbe5f5', muted: '#8496b5', hover: '#18233a', sel: '#1d2c4a', accent: '#62a8ff', up: '#2fc7a0', down: '#ff6b7d', star: '#ffc857' },
   light: { name: 'Светлая', chart: 'light', bg: '#ffffff', panel: '#f5f6f8', line: '#dde0e5', text: '#1c2026', muted: '#656d78', hover: '#eef0f3', sel: '#e3ebfa', accent: '#1f5fd0', up: '#0b7f56', down: '#cc2f3c', star: '#d08a00' },
   sepia: { name: 'Бумага', chart: 'sepia', bg: '#f3ead9', panel: '#eadfc9', line: '#d3c4a6', text: '#3a2f20', muted: '#75664d', hover: '#e6d9bf', sel: '#dccba9', accent: '#9a4a12', up: '#3e6b2d', down: '#a8322a', star: '#b87400' },
@@ -200,7 +223,7 @@ const UI_THEMES = {
 
 const CHART_THEMES = {
   auto: { name: 'Как у сайта' },
-  graphite: { name: 'Графит', bg: '#15171a', grid: '#22262b', text: '#9aa1aa', up: '#36b37e', down: '#ef5b5b' },
+  graphite: { name: 'Графит', bg: '#111213', grid: '#1d1f21', text: '#85888c', up: '#36b37e', down: '#ef5b5b' },
   midnight: { name: 'Полночь', bg: '#0c1322', grid: '#172136', text: '#8496b5', up: '#2fc7a0', down: '#ff6b7d' },
   light: { name: 'Светлая', bg: '#ffffff', grid: '#eef0f3', text: '#565e69', up: '#0f9d6c', down: '#e0404d' },
   sepia: { name: 'Бумага', bg: '#f3ead9', grid: '#e5d9c1', text: '#6b5c44', up: '#5b8a47', down: '#b8483d' },
@@ -257,8 +280,8 @@ function renderThemePicker() {
 /* Binance USDⓈ-M Futures: REST + WebSocket. Только публичные данные, ключи не нужны. */
 const REST = 'https://fapi.binance.com';
 const WS = 'wss://fstream.binance.com/market/ws/';
-const TF = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
-const TF_NAME = { '1m': '1м', '3m': '3м', '5m': '5м', '15m': '15м', '30m': '30м', '1h': '1ч', '4h': '4ч', '1d': '1д', '1w': '1н' };
+const TF = { '1s': 1, '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
+const TF_NAME = { '1s': '1с', '1m': '1м', '3m': '3м', '5m': '5м', '15m': '15м', '30m': '30м', '1h': '1ч', '4h': '4ч', '1d': '1д', '1w': '1н' };
 
 let pausedUntil = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -281,6 +304,22 @@ const isNetError = e => e.name === 'TypeError' || /load failed|failed to fetch|n
 const parseBar = k => ({ t: k[0] / 1000, o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] });
 const getBars = async (symbol, interval, limit, extra = {}, signal) =>
   (await api('/fapi/v1/klines', { symbol, interval, limit, ...extra }, signal)).map(parseBar);
+
+/* Секундные свечи. У фьючерсов Binance их нет, поэтому собираем из сделок (aggTrades). */
+const getTrades = async (symbol, extra, signal) => (await api('/fapi/v1/aggTrades', { symbol, limit: 1000, ...extra }, signal)).map(parseTrade);
+const parseTrade = x => ({ id: x.a, t: Math.floor(x.T / 1000), p: +x.p, q: +x.q });
+/* Дописывает сделку в массив свечей. Пустые секунды заполняются ценой закрытия. Возвращает индекс первой изменённой свечи. */
+function addTrade(bars, { t, p, q }) {
+  let last = bars[bars.length - 1], from = bars.length - 1;
+  if (last && t < last.t) return -1;
+  if (!last || t > last.t) {
+    from = bars.length;
+    if (last) for (let s = Math.max(last.t + 1, t - 600), c = last.c; s < t; s++) bars.push({ t: s, o: c, h: c, l: c, c, v: 0 });
+    bars.push(last = { t, o: p, h: p, l: p, c: p, v: 0 });
+  }
+  last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); last.c = p; last.v += p * q;
+  return from;
+}
 
 /* Самовосстанавливающийся поток. alive() = были ли сообщения за последние ms. */
 function stream(name, onData, onOpen) {
@@ -315,8 +354,8 @@ function calcRange(b, n) {
 const decimals = tick => { const s = String(tick); return s.includes('e-') ? +s.split('e-')[1] : (s.split('.')[1] || '').length; };
 const fmtBig = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0);
 function fmtDur(s) {
-  s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.round(s % 3600 / 60);
-  return [d && d + 'д', h && h + 'ч', m && m + 'м'].filter(Boolean).join(' ') || '0м';
+  s = Math.round(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s < 3600 ? s % 60 : 0;
+  return [d && d + 'д', h && h + 'ч', m && m + 'м', sec && sec + 'с'].filter(Boolean).join(' ') || '0м';
 }
 
 </script>
@@ -596,9 +635,10 @@ class ChartView {
     this.prec = decimals(tick);
     this.data = []; this.setAll(); if (this.draw.symbol !== symbol) this.draw.load(symbol);
     this.series.applyOptions({ priceFormat: { type: 'price', precision: this.prec, minMove: tick } });
+    this.chart.timeScale().applyOptions({ secondsVisible: tf === '1s' });
     this.message('Загрузка');
     try {
-      const d = await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
+      const d = tf === '1s' ? await this.loadSeconds(symbol, ctl.signal) : await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
       if (!d.length) return this.message('Нет данных по этой монете');
       // дождаться, пока панель графика выедет: на узком холсте библиотека сжимает свечи до минимума
       for (let w = -1, i = 0; i < 20 && (this.el.clientWidth !== w || w < 100); i++) { w = this.el.clientWidth; await sleep(50); }
@@ -606,19 +646,46 @@ class ChartView {
       this.data = d; this.message(null); this.setAll();
       this.chart.priceScale('right').applyOptions({ autoScale: true });
       this.chart.timeScale().applyOptions({ barSpacing: 7, rightOffset: 12 }); this.chart.timeScale().scrollToPosition(12, false);
+      if (tf === '1s') return this.liveSeconds(symbol, ctl.signal);
       let first = true;
       this.ws = stream(`${symbol.toLowerCase()}@kline_${tf}`, m => { const k = m.k; if (k) this.push({ t: k.t / 1000, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.q }); },
         () => { if (!first) this.poll(true); first = false; });
     } catch (e) { if (e.name !== 'AbortError' && !ctl.signal.aborted) this.message('График не загрузился. ' + (isNetError(e) ? 'Нет связи с Binance.' : e.message), () => this.open(symbol, tf, tick)); }
   }
-  close() { this.ctl?.abort(); this.ws?.close(); this.ws = null; this.symbol = null; }
+  close() { this.ctl?.abort(); this.catchUp = null; this.ws?.close(); this.ws = null; this.symbol = null; }
   push(b) {
     const n = this.data.length - 1, last = this.data[n]; if (n < 0 || b.t < last.t) return;
     if (b.t === last.t) this.data[n] = b; else this.data.push(b);
     this.series.update(this.bar(b)); this.vol.update(this.volBar(b)); this.legend();
   }
+  /* ---- 1 секунда ---- */
+  async loadSeconds(symbol, signal) {
+    let tr = await getTrades(symbol, {}, signal);
+    // активная монета делает 1000 сделок за минуту, поэтому берём до 5 порций, пока не наберётся 15 минут
+    for (let i = 0; i < 4 && tr.length && tr[0].id > 0 && tr.at(-1).t - tr[0].t < 900; i++) tr = (await getTrades(symbol, { fromId: Math.max(0, tr[0].id - 1000) }, signal)).filter(x => x.id < tr[0].id).concat(tr);
+    const bars = []; tr.forEach(x => addTrade(bars, x));
+    this.firstId = tr[0]?.id; this.lastId = tr.at(-1)?.id; return bars;
+  }
+  liveSeconds(symbol, signal) {
+    let queue = null; // пока догружаем пропуск, новые сделки ждут здесь
+    const take = list => {
+      let from = Infinity;
+      for (const x of list) { if (x.id <= this.lastId) continue; this.lastId = x.id; const i = addTrade(this.data, x); if (i >= 0) from = Math.min(from, i); }
+      for (let i = from; i < this.data.length; i++) { this.series.update(this.bar(this.data[i])); this.vol.update(this.volBar(this.data[i])); }
+      if (from < Infinity) this.legend();
+    };
+    this.catchUp = async () => {
+      if (queue || signal.aborted) return; queue = []; this.caughtAt = Date.now();
+      try { for (let i = 0; i < 5; i++) { const tr = await getTrades(symbol, { fromId: this.lastId + 1 }, signal); if (signal.aborted) return; take(tr); if (tr.length < 1000) break; } } catch {}
+      if (signal.aborted) return; const q = queue; queue = null; take(q);
+    };
+    this.caughtAt = Date.now();
+    this.ws = stream(`${symbol.toLowerCase()}@aggTrade`, m => { if (m.a == null) return; const x = parseTrade(m); queue ? queue.push(x) : take([x]); }, () => this.catchUp());
+  }
+
   /* запасной путь, если WebSocket молчит, и догрузка после обрыва */
   async poll(gap) {
+    if (this.tf === '1s') { if (this.ws && !document.hidden && !this.ws.alive(10000) && Date.now() - this.caughtAt > 9000) this.catchUp?.(); return; }
     if (!this.symbol || !this.ws || !this.data.length || document.hidden || (!gap && this.ws.alive(8000))) return;
     const { signal } = this.ctl;
     try {
@@ -630,6 +697,14 @@ class ChartView {
     if (this.loading || this.noMore || !this.symbol || !this.data.length) return;
     this.loading = true; const { signal } = this.ctl;
     try {
+      if (this.tf === '1s') {
+        const tr = this.firstId > 0 ? (await getTrades(this.symbol, { fromId: Math.max(0, this.firstId - 1000) }, signal)).filter(x => x.id < this.firstId) : []; if (signal.aborted) return;
+        if (!tr.length) { this.noMore = true; return; }
+        const old = []; tr.forEach(x => addTrade(old, x)); this.firstId = tr[0].id;
+        const seam = this.data[0], b = old.at(-1); // общая секунда на стыке порций
+        if (b.t === seam.t) { old.pop(); Object.assign(seam, { o: b.o, h: Math.max(b.h, seam.h), l: Math.min(b.l, seam.l), v: b.v + seam.v }); }
+        this.data = old.concat(this.data); this.setAll(); return;
+      }
       const d = await getBars(this.symbol, this.tf, 1000, { endTime: this.data[0].t * 1000 - 1 }, signal); if (signal.aborted) return;
       if (d.length < 1000) this.noMore = true;
       if (d.length) { this.data = d.concat(this.data); this.setAll(); }
@@ -661,7 +736,8 @@ class ChartView {
 </script>
 <script>
 /* Официальный виджет TradingView Advanced Chart. Работает во фрейме TradingView, поэтому наши рисунки и линейка в нём недоступны. */
-const TV_INTERVAL = { '1m': '1', '3m': '3', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
+const TV_INTERVAL = { '1s': '1', // секунд в бесплатном виджете нет
+  '1m': '1', '3m': '3', '5m': '5', '15m': '15', '30m': '30', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
 const isDark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 < 128; };
 
 class TvChart {
@@ -701,7 +777,7 @@ class CoinList {
   constructor(onOpen) {
     this.onOpen = onOpen; this.coins = new Map(); this.order = []; this.active = null; this.scanId = 0;
     this.f = store.get('filters', {}); this.sort = store.get('sort', { k: 'vol', d: -1 }); this.fav = new Set(store.get('fav', []));
-    this.m = { tf: '5m', natr: 14, range: 12, ...store.get('metrics', {}) }; if (!TF[this.m.tf]) this.m.tf = '5m';
+    this.m = { tf: '5m', natr: 14, range: 12, ...store.get('metrics', {}) }; if (!TF[this.m.tf] || this.m.tf === '1s') this.m.tf = '5m';
     this.q = ''; this.rows = document.getElementById('rows'); this.head(); this.bind();
     setInterval(() => { if (!document.hidden && !this.rows.matches(':hover')) this.refresh(); this.foot(); }, 2000);
     setInterval(() => this.pollTickers(), 10000);
@@ -766,25 +842,32 @@ class CoinList {
     this.empty(list.length ? null : scanning && !this.q ? 'Считаю показатели. Подходящие монеты появятся здесь.' : 'Нет монет под эти условия. Ослабьте фильтры.'); this.foot();
   }
   foot() {
+    this.panelBtn.classList.toggle('on', !!this.q || Object.values(this.f).some(v => v != null && v !== false));
     const all = this.coins.size, done = [...this.coins.values()].filter(c => c.seen).length; if (!all) return;
-    document.getElementById('foot').textContent = `Монет: ${this.order.length} из ${all}` + (done < all ? `. Рассчитано ${done}` : '');
+    document.getElementById('foot').textContent = (this.order.length === all ? String(all) : `${this.order.length} из ${all}`) + (done < all ? `, считаю: ${done}` : '');
   }
 
   /* строки */
   head() {
-    const h = document.getElementById('head'); h.replaceChildren(document.createElement('span'), ...COLS.map(([k, name, cls]) => {
+    const h = document.getElementById('head'); h.replaceChildren(this.panelButton(), ...COLS.map(([k, name, cls]) => {
       const s = document.createElement('span'); s.className = cls; if (k === 'spark') { s.textContent = ''; return s; }
       const b = document.createElement('button'), on = this.sort.k === k; b.textContent = name + (on ? (this.sort.d < 0 ? ' ↓' : ' ↑') : ''); b.className = on ? 'on' : '';
       b.onclick = () => { this.sort = { k, d: on ? -this.sort.d : k === 'sym' ? 1 : -1 }; store.set('sort', this.sort); this.head(); this.refresh(); this.rows.scrollTop = 0; };
       s.append(b); return s;
     }));
   }
+  /* кнопка в углу таблицы открывает и прячет верхнюю панель */
+  panelButton() {
+    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск, фильтры, темы'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
+    b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M1.5 3h13L10 8.5v5l-4-2v-3z"/></svg>'; b.onclick = () => this.showPanel(top.hidden); return b;
+  }
+  showPanel(on) { document.getElementById('top').hidden = !on; this.panelBtn.setAttribute('aria-expanded', on); store.set('panel', on); }
   row(c) {
     if (c.el) return c.el;
     const el = c.el = document.createElement('div'); el.className = 'row' + (c.s === this.active ? ' active' : ''); el.tabIndex = 0; el.dataset.s = c.s;
     const star = document.createElement('button'); star.className = 'star' + (this.fav.has(c.s) ? ' on' : ''); star.textContent = '★'; star.title = 'В избранное'; star.tabIndex = -1; el.append(star);
     c.cell = {}; for (const [k, , cls] of COLS) { const s = document.createElement('span'); s.className = cls; el.append(c.cell[k] = s); }
-    const q = document.createElement('small'); q.textContent = c.quote; c.cell.sym.append(c.base, q);
+    c.cell.sym.textContent = c.base;
     this.paint(c); this.spark(c); return el;
   }
   paint(c) {
@@ -819,7 +902,7 @@ class CoinList {
     $('search').onkeydown = e => { if (e.key === 'Enter' && this.order[0]) { this.onOpen(this.order[0]); e.target.blur(); } };
     sync();
     // настройки расчёта
-    $('mTf').append(...Object.keys(TF).map(k => new Option(TF_NAME[k], k)));
+    $('mTf').append(...Object.keys(TF).filter(k => k !== '1s').map(k => new Option(TF_NAME[k], k)));
     const note = () => { const d = fmtDur(TF[this.m.tf] * this.m.range); $('calcNote').textContent = `NATR: ATR(${this.m.natr}) в процентах от цены. Рендж: расстояние от минимума до максимума за последние ${d}.`; $('rangeLegend').textContent = `Рендж за ${d}, %`; };
     $('mTf').value = this.m.tf; $('mNatr').value = this.m.natr; $('mRange').value = this.m.range; note();
     const num = (id, lo, hi, d) => { const v = Math.max(lo, Math.min(hi, Math.round(+$(id).value) || d)); $(id).value = v; return v; };
@@ -834,6 +917,7 @@ class CoinList {
 /* Связывает список, график, меню и горячие клавиши. */
 const $id = id => document.getElementById(id), main = $id('main');
 applyThemes();
+$id('top').hidden = !store.get('panel', false);
 const view = new ChartView(), draw = view.draw;
 let tf = store.get('tf', '5m'); if (!TF[tf]) tf = '5m';
 const list = new CoinList(openCoin);
@@ -859,7 +943,7 @@ function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
   const was = main.classList.contains('open'); if (was && list.active === s) return;
   main.classList.add('open'); $id('chartPane').inert = false;
-  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – pingScreener';
+  $id('cSym').textContent = c.base; document.title = c.base + ' – pingScreener';
   const el = list.setActive(s); if (!was) requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' }));
   store.set('last', s); showChart();
 }
@@ -891,7 +975,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.matches('input,select'), open = main.classList.contains('open');
   if (e.key === 'Escape') { if (pops.some(b => !$id(b.dataset.pop).hidden)) showPop(null); else if (typing) e.target.blur(); else if (open && !draw.escape()) closeCoin(); return; }
   if (typing) return;
-  if (e.code === 'Slash' && !e.ctrlKey) { e.preventDefault(); $id('search').focus(); return; }
+  if (e.code === 'Slash' && !e.ctrlKey) { e.preventDefault(); list.showPanel(true); $id('search').focus(); return; }
   if (!open) return;
   if (engine === 'tv' && !e.key.startsWith('Arrow')) return;
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); draw.undo(); return; }

@@ -6,7 +6,7 @@ class CoinList {
   constructor(onOpen) {
     this.onOpen = onOpen; this.coins = new Map(); this.order = []; this.active = null; this.scanId = 0;
     this.f = store.get('filters', {}); this.sort = store.get('sort', { k: 'vol', d: -1 }); this.fav = new Set(store.get('fav', []));
-    this.m = { tf: '5m', natr: 14, range: 12, ...store.get('metrics', {}) }; if (!TF[this.m.tf]) this.m.tf = '5m';
+    this.m = { tf: '5m', natr: 14, range: 12, ...store.get('metrics', {}) }; if (!TF[this.m.tf] || this.m.tf === '1s') this.m.tf = '5m';
     this.q = ''; this.rows = document.getElementById('rows'); this.head(); this.bind();
     setInterval(() => { if (!document.hidden && !this.rows.matches(':hover')) this.refresh(); this.foot(); }, 2000);
     setInterval(() => this.pollTickers(), 10000);
@@ -71,25 +71,32 @@ class CoinList {
     this.empty(list.length ? null : scanning && !this.q ? 'Считаю показатели. Подходящие монеты появятся здесь.' : 'Нет монет под эти условия. Ослабьте фильтры.'); this.foot();
   }
   foot() {
+    this.panelBtn.classList.toggle('on', !!this.q || Object.values(this.f).some(v => v != null && v !== false));
     const all = this.coins.size, done = [...this.coins.values()].filter(c => c.seen).length; if (!all) return;
-    document.getElementById('foot').textContent = `Монет: ${this.order.length} из ${all}` + (done < all ? `. Рассчитано ${done}` : '');
+    document.getElementById('foot').textContent = (this.order.length === all ? String(all) : `${this.order.length} из ${all}`) + (done < all ? `, считаю: ${done}` : '');
   }
 
   /* строки */
   head() {
-    const h = document.getElementById('head'); h.replaceChildren(document.createElement('span'), ...COLS.map(([k, name, cls]) => {
+    const h = document.getElementById('head'); h.replaceChildren(this.panelButton(), ...COLS.map(([k, name, cls]) => {
       const s = document.createElement('span'); s.className = cls; if (k === 'spark') { s.textContent = ''; return s; }
       const b = document.createElement('button'), on = this.sort.k === k; b.textContent = name + (on ? (this.sort.d < 0 ? ' ↓' : ' ↑') : ''); b.className = on ? 'on' : '';
       b.onclick = () => { this.sort = { k, d: on ? -this.sort.d : k === 'sym' ? 1 : -1 }; store.set('sort', this.sort); this.head(); this.refresh(); this.rows.scrollTop = 0; };
       s.append(b); return s;
     }));
   }
+  /* кнопка в углу таблицы открывает и прячет верхнюю панель */
+  panelButton() {
+    const b = this.panelBtn = document.createElement('button'), top = document.getElementById('top'); b.id = 'panelBtn'; b.title = 'Поиск, фильтры, темы'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !top.hidden);
+    b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M1.5 3h13L10 8.5v5l-4-2v-3z"/></svg>'; b.onclick = () => this.showPanel(top.hidden); return b;
+  }
+  showPanel(on) { document.getElementById('top').hidden = !on; this.panelBtn.setAttribute('aria-expanded', on); store.set('panel', on); }
   row(c) {
     if (c.el) return c.el;
     const el = c.el = document.createElement('div'); el.className = 'row' + (c.s === this.active ? ' active' : ''); el.tabIndex = 0; el.dataset.s = c.s;
     const star = document.createElement('button'); star.className = 'star' + (this.fav.has(c.s) ? ' on' : ''); star.textContent = '★'; star.title = 'В избранное'; star.tabIndex = -1; el.append(star);
     c.cell = {}; for (const [k, , cls] of COLS) { const s = document.createElement('span'); s.className = cls; el.append(c.cell[k] = s); }
-    const q = document.createElement('small'); q.textContent = c.quote; c.cell.sym.append(c.base, q);
+    c.cell.sym.textContent = c.base;
     this.paint(c); this.spark(c); return el;
   }
   paint(c) {
@@ -124,7 +131,7 @@ class CoinList {
     $('search').onkeydown = e => { if (e.key === 'Enter' && this.order[0]) { this.onOpen(this.order[0]); e.target.blur(); } };
     sync();
     // настройки расчёта
-    $('mTf').append(...Object.keys(TF).map(k => new Option(TF_NAME[k], k)));
+    $('mTf').append(...Object.keys(TF).filter(k => k !== '1s').map(k => new Option(TF_NAME[k], k)));
     const note = () => { const d = fmtDur(TF[this.m.tf] * this.m.range); $('calcNote').textContent = `NATR: ATR(${this.m.natr}) в процентах от цены. Рендж: расстояние от минимума до максимума за последние ${d}.`; $('rangeLegend').textContent = `Рендж за ${d}, %`; };
     $('mTf').value = this.m.tf; $('mNatr').value = this.m.natr; $('mRange').value = this.m.range; note();
     const num = (id, lo, hi, d) => { const v = Math.max(lo, Math.min(hi, Math.round(+$(id).value) || d)); $(id).value = v; return v; };

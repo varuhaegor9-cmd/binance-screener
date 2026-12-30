@@ -86,7 +86,6 @@ main.open .wide{display:none}
 #chartMsg{position:absolute;z-index:4;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted);pointer-events:none}
 #chartMsg button{pointer-events:auto;justify-self:center}
 @media(max-width:800px){
-  body:has(main.open) .top{display:none}
   .top{gap:6px 10px;padding:6px 8px}.filters{gap:6px 8px}.filters input{width:50px}.filters .btn,.right .btn{padding:0 8px}
   .right{margin-left:0}
   main.open{flex-direction:column}
@@ -101,3 +100,26 @@ main.open .wide{display:none}
 #engine{margin-bottom:4px;gap:4px}#engine button{border:1px solid var(--line)}
 #closeChart{position:sticky;right:0;background:var(--panel);flex:none}#closeChart:hover{background:var(--hover)}
 @media(max-width:800px){#styleBar button:has(i){display:none}#styleBar{top:8px}}
+
+/* плотный вид терминала: без плашек, рамок и скруглений там, где они ничего не значат */
+body{font-size:12px}
+.top{padding:7px 10px 8px;align-items:center}.brand{font-size:13px;font-weight:600}
+.search,.filters input,.pop input[type=number],.pop select{height:26px;border-radius:2px;background:transparent}
+.filters{align-items:center}.filters fieldset{align-items:center}legend{float:left;margin:0 6px 0 0;padding:0}
+.btn{height:26px;padding:0 6px;border-color:transparent;border-radius:2px;color:var(--muted)}.btn:hover{color:var(--text);background:none}
+.btn[aria-pressed=true],.btn[aria-expanded=true]{border-color:transparent;color:var(--accent)}
+.pop{border-radius:3px;box-shadow:none;padding:12px}.pop h3{font-size:12px;font-weight:600}.sw{border-radius:2px;border-color:transparent;padding:4px}.sw svg{border-radius:0}
+.row{height:28px;border-bottom:0}#rows .row{contain-intrinsic-size:auto 28px}
+.row>.sym{font-weight:500}.head{border-bottom:1px solid var(--line)}.head button{font-size:11px}
+main.open .row{height:26px}main.open #rows .row{contain-intrinsic-size:auto 26px}main.open #listPane{flex-basis:350px}
+#rows .row.active{box-shadow:none}.star{font-size:12px}
+#rows .row .star:not(.on){opacity:0}#rows .row:hover .star,#rows .row:focus-within .star{opacity:1}
+.foot{padding:3px 10px;font-size:11px;border-top:0}
+#panelBtn{height:100%;padding:0;display:grid;place-items:center;overflow:visible}#panelBtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}#panelBtn.on svg{fill:currentColor}#panelBtn[aria-expanded=true]{color:var(--accent)}
+.chartbar{padding:0 10px;height:32px;scrollbar-width:none}.chartbar strong{font-size:13px}
+.tfs button{padding:5px 6px;border-radius:0}.tfs button:hover{background:none;color:var(--text)}.tfs button.on{background:none;color:var(--accent);font-weight:600}
+.tools{width:34px;padding:2px 0;gap:0;border-left:0}.tools button{border-radius:0}.tools button:hover,.tools button.on{background:none}.tools svg{width:18px;height:18px}
+#styleBar{border-radius:3px;box-shadow:none;padding:3px}
+#engine button{border:0;padding:4px 6px}
+@media(hover:none){#rows .row .star:not(.on){opacity:.6}.row,main.open .row{height:34px}#rows .row,main.open #rows .row{contain-intrinsic-size:auto 34px}.chartbar{height:40px}.tfs button{padding:9px 8px}.tools{width:42px}.tools button{width:42px;height:42px}.search,.filters input,.pop input,.pop select{font-size:16px!important;height:32px}}
+@media(max-width:800px){main.open #listPane{flex-basis:32%}.filters input{width:54px}legend{width:104px}.filters{display:contents}.filters fieldset,fieldset{flex:0 0 100%}#favOnly{padding-left:0}}

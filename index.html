@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>pingScreener</title>
 <meta name="apple-mobile-web-app-title" content="pingScreener">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 1v14M11 1v14' stroke='%23888'/%3E%3Cpath d='M3 5h4v7H3z' fill='%2336b37e'/%3E%3Cpath d='M9 3h4v6H9z' fill='%23ef5b5b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">ping<b>Screener</b></div>
-  <input id="search" class="search" type="search" placeholder="Монета  /" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
+<header class="top" id="top">
+  <div class="brand">pingScreener</div>
+  <input id="search" class="search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" aria-label="Поиск монеты">
   <div class="filters" id="filters">
     <fieldset><legend>Объём 24ч, млн $</legend><input data-f="volMin" type="number" min="0" step="any" placeholder="от" aria-label="Объём от"><input data-f="volMax" type="number" min="0" step="any" placeholder="до" aria-label="Объём до"></fieldset>
     <fieldset><legend>NATR, %</legend><input data-f="natrMin" type="number" min="0" step="any" placeholder="от" aria-label="NATR от"><input data-f="natrMax" type="number" min="0" step="any" placeholder="до" aria-label="NATR до"></fieldset>
     <fieldset><legend id="rangeLegend">Рендж, %</legend><input data-f="rangeMin" type="number" min="0" step="any" placeholder="от" aria-label="Рендж от"><input data-f="rangeMax" type="number" min="0" step="any" placeholder="до" aria-label="Рендж до"></fieldset>
     <button id="favOnly" class="btn" aria-pressed="false" title="Только избранные">★</button>
-    <button id="resetFilters" class="btn">Сбросить</button>
+    <button id="resetFilters" class="btn">Сброс</button>
   </div>
   <div class="right">
     <span id="status" class="status" data-s="wait">Подключение</span>
@@ -48,7 +49,7 @@
       <div id="tfs" class="tfs"></div>
       <button id="logBtn" class="btn" aria-pressed="false" title="Логарифмическая шкала">Лог</button>
       <span class="grow"></span>
-      <button id="closeChart" class="btn" title="Закрыть график (Esc)">Закрыть</button>
+      <button id="closeChart" class="btn" title="Закрыть график (Esc)" aria-label="Закрыть график">✕</button>
     </div>
     <div id="tvBox" hidden></div>
     <div class="work" id="work">

@@ -5,7 +5,7 @@ const store = {
 };
 
 const UI_THEMES = {
-  graphite: { name: 'Графит', chart: 'graphite', dark: 1, bg: '#15171a', panel: '#1c1f23', line: '#2e3238', text: '#e3e5e8', muted: '#939aa3', hover: '#24282d', sel: '#2b3037', accent: '#e8b23a', up: '#36b37e', down: '#ef5b5b', star: '#e8b23a' },
+  graphite: { name: 'Графит', chart: 'graphite', dark: 1, bg: '#111213', panel: '#111213', line: '#26282a', text: '#d5d6d8', muted: '#85888c', hover: '#191b1c', sel: '#212325', accent: '#ffffff', up: '#36b37e', down: '#ef5b5b', star: '#e8b23a' },
   midnight: { name: 'Полночь', chart: 'midnight', dark: 1, bg: '#0c1322', panel: '#121b2e', line: '#23304a', text: '#dbe5f5', muted: '#8496b5', hover: '#18233a', sel: '#1d2c4a', accent: '#62a8ff', up: '#2fc7a0', down: '#ff6b7d', star: '#ffc857' },
   light: { name: 'Светлая', chart: 'light', bg: '#ffffff', panel: '#f5f6f8', line: '#dde0e5', text: '#1c2026', muted: '#656d78', hover: '#eef0f3', sel: '#e3ebfa', accent: '#1f5fd0', up: '#0b7f56', down: '#cc2f3c', star: '#d08a00' },
   sepia: { name: 'Бумага', chart: 'sepia', bg: '#f3ead9', panel: '#eadfc9', line: '#d3c4a6', text: '#3a2f20', muted: '#75664d', hover: '#e6d9bf', sel: '#dccba9', accent: '#9a4a12', up: '#3e6b2d', down: '#a8322a', star: '#b87400' },
@@ -15,7 +15,7 @@ const UI_THEMES = {
 
 const CHART_THEMES = {
   auto: { name: 'Как у сайта' },
-  graphite: { name: 'Графит', bg: '#15171a', grid: '#22262b', text: '#9aa1aa', up: '#36b37e', down: '#ef5b5b' },
+  graphite: { name: 'Графит', bg: '#111213', grid: '#1d1f21', text: '#85888c', up: '#36b37e', down: '#ef5b5b' },
   midnight: { name: 'Полночь', bg: '#0c1322', grid: '#172136', text: '#8496b5', up: '#2fc7a0', down: '#ff6b7d' },
   light: { name: 'Светлая', bg: '#ffffff', grid: '#eef0f3', text: '#565e69', up: '#0f9d6c', down: '#e0404d' },
   sepia: { name: 'Бумага', bg: '#f3ead9', grid: '#e5d9c1', text: '#6b5c44', up: '#5b8a47', down: '#b8483d' },

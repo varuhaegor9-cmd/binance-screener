@@ -43,9 +43,10 @@ class ChartView {
     this.prec = decimals(tick);
     this.data = []; this.setAll(); if (this.draw.symbol !== symbol) this.draw.load(symbol);
     this.series.applyOptions({ priceFormat: { type: 'price', precision: this.prec, minMove: tick } });
+    this.chart.timeScale().applyOptions({ secondsVisible: tf === '1s' });
     this.message('Загрузка');
     try {
-      const d = await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
+      const d = tf === '1s' ? await this.loadSeconds(symbol, ctl.signal) : await getBars(symbol, tf, 1000, {}, ctl.signal); if (ctl.signal.aborted) return;
       if (!d.length) return this.message('Нет данных по этой монете');
       // дождаться, пока панель графика выедет: на узком холсте библиотека сжимает свечи до минимума
       for (let w = -1, i = 0; i < 20 && (this.el.clientWidth !== w || w < 100); i++) { w = this.el.clientWidth; await sleep(50); }
@@ -53,19 +54,46 @@ class ChartView {
       this.data = d; this.message(null); this.setAll();
       this.chart.priceScale('right').applyOptions({ autoScale: true });
       this.chart.timeScale().applyOptions({ barSpacing: 7, rightOffset: 12 }); this.chart.timeScale().scrollToPosition(12, false);
+      if (tf === '1s') return this.liveSeconds(symbol, ctl.signal);
       let first = true;
       this.ws = stream(`${symbol.toLowerCase()}@kline_${tf}`, m => { const k = m.k; if (k) this.push({ t: k.t / 1000, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.q }); },
         () => { if (!first) this.poll(true); first = false; });
     } catch (e) { if (e.name !== 'AbortError' && !ctl.signal.aborted) this.message('График не загрузился. ' + (isNetError(e) ? 'Нет связи с Binance.' : e.message), () => this.open(symbol, tf, tick)); }
   }
-  close() { this.ctl?.abort(); this.ws?.close(); this.ws = null; this.symbol = null; }
+  close() { this.ctl?.abort(); this.catchUp = null; this.ws?.close(); this.ws = null; this.symbol = null; }
   push(b) {
     const n = this.data.length - 1, last = this.data[n]; if (n < 0 || b.t < last.t) return;
     if (b.t === last.t) this.data[n] = b; else this.data.push(b);
     this.series.update(this.bar(b)); this.vol.update(this.volBar(b)); this.legend();
   }
+  /* ---- 1 секунда ---- */
+  async loadSeconds(symbol, signal) {
+    let tr = await getTrades(symbol, {}, signal);
+    // активная монета делает 1000 сделок за минуту, поэтому берём до 5 порций, пока не наберётся 15 минут
+    for (let i = 0; i < 4 && tr.length && tr[0].id > 0 && tr.at(-1).t - tr[0].t < 900; i++) tr = (await getTrades(symbol, { fromId: Math.max(0, tr[0].id - 1000) }, signal)).filter(x => x.id < tr[0].id).concat(tr);
+    const bars = []; tr.forEach(x => addTrade(bars, x));
+    this.firstId = tr[0]?.id; this.lastId = tr.at(-1)?.id; return bars;
+  }
+  liveSeconds(symbol, signal) {
+    let queue = null; // пока догружаем пропуск, новые сделки ждут здесь
+    const take = list => {
+      let from = Infinity;
+      for (const x of list) { if (x.id <= this.lastId) continue; this.lastId = x.id; const i = addTrade(this.data, x); if (i >= 0) from = Math.min(from, i); }
+      for (let i = from; i < this.data.length; i++) { this.series.update(this.bar(this.data[i])); this.vol.update(this.volBar(this.data[i])); }
+      if (from < Infinity) this.legend();
+    };
+    this.catchUp = async () => {
+      if (queue || signal.aborted) return; queue = []; this.caughtAt = Date.now();
+      try { for (let i = 0; i < 5; i++) { const tr = await getTrades(symbol, { fromId: this.lastId + 1 }, signal); if (signal.aborted) return; take(tr); if (tr.length < 1000) break; } } catch {}
+      if (signal.aborted) return; const q = queue; queue = null; take(q);
+    };
+    this.caughtAt = Date.now();
+    this.ws = stream(`${symbol.toLowerCase()}@aggTrade`, m => { if (m.a == null) return; const x = parseTrade(m); queue ? queue.push(x) : take([x]); }, () => this.catchUp());
+  }
+
   /* запасной путь, если WebSocket молчит, и догрузка после обрыва */
   async poll(gap) {
+    if (this.tf === '1s') { if (this.ws && !document.hidden && !this.ws.alive(10000) && Date.now() - this.caughtAt > 9000) this.catchUp?.(); return; }
     if (!this.symbol || !this.ws || !this.data.length || document.hidden || (!gap && this.ws.alive(8000))) return;
     const { signal } = this.ctl;
     try {
@@ -77,6 +105,14 @@ class ChartView {
     if (this.loading || this.noMore || !this.symbol || !this.data.length) return;
     this.loading = true; const { signal } = this.ctl;
     try {
+      if (this.tf === '1s') {
+        const tr = this.firstId > 0 ? (await getTrades(this.symbol, { fromId: Math.max(0, this.firstId - 1000) }, signal)).filter(x => x.id < this.firstId) : []; if (signal.aborted) return;
+        if (!tr.length) { this.noMore = true; return; }
+        const old = []; tr.forEach(x => addTrade(old, x)); this.firstId = tr[0].id;
+        const seam = this.data[0], b = old.at(-1); // общая секунда на стыке порций
+        if (b.t === seam.t) { old.pop(); Object.assign(seam, { o: b.o, h: Math.max(b.h, seam.h), l: Math.min(b.l, seam.l), v: b.v + seam.v }); }
+        this.data = old.concat(this.data); this.setAll(); return;
+      }
       const d = await getBars(this.symbol, this.tf, 1000, { endTime: this.data[0].t * 1000 - 1 }, signal); if (signal.aborted) return;
       if (d.length < 1000) this.noMore = true;
       if (d.length) { this.data = d.concat(this.data); this.setAll(); }

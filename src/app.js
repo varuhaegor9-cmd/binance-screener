@@ -1,6 +1,7 @@
 /* Связывает список, график, меню и горячие клавиши. */
 const $id = id => document.getElementById(id), main = $id('main');
 applyThemes();
+$id('top').hidden = !store.get('panel', false);
 const view = new ChartView(), draw = view.draw;
 let tf = store.get('tf', '5m'); if (!TF[tf]) tf = '5m';
 const list = new CoinList(openCoin);
@@ -26,7 +27,7 @@ function openCoin(s) {
   const c = list.coins.get(s); if (!c) return;
   const was = main.classList.contains('open'); if (was && list.active === s) return;
   main.classList.add('open'); $id('chartPane').inert = false;
-  $id('cSym').textContent = c.base + ' / ' + c.quote; document.title = c.base + ' – pingScreener';
+  $id('cSym').textContent = c.base; document.title = c.base + ' – pingScreener';
   const el = list.setActive(s); if (!was) requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' }));
   store.set('last', s); showChart();
 }
@@ -58,7 +59,7 @@ document.addEventListener('keydown', e => {
   const typing = e.target.matches('input,select'), open = main.classList.contains('open');
   if (e.key === 'Escape') { if (pops.some(b => !$id(b.dataset.pop).hidden)) showPop(null); else if (typing) e.target.blur(); else if (open && !draw.escape()) closeCoin(); return; }
   if (typing) return;
-  if (e.code === 'Slash' && !e.ctrlKey) { e.preventDefault(); $id('search').focus(); return; }
+  if (e.code === 'Slash' && !e.ctrlKey) { e.preventDefault(); list.showPanel(true); $id('search').focus(); return; }
   if (!open) return;
   if (engine === 'tv' && !e.key.startsWith('Arrow')) return;
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); draw.undo(); return; }
