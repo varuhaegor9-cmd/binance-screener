@@ -1,7 +1,8 @@
 /* pingScreener для компьютера: сайт в окне + прозрачный слой с импульсами поверх всех окон. */
-const { app, BrowserWindow, ipcMain, screen, shell } = require('electron'), path = require('path');
+const { app, BrowserWindow, ipcMain, screen, shell } = require('electron'), path = require('path'), fs = require('fs');
 const { overlayBounds, describe, clean } = require('./bounds');
 const SITE = process.env.PING_URL || 'https://binance-screener-two.vercel.app/';
+const ICON = path.join(__dirname, 'icon.png');
 let main, overlay, state = clean({});
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -21,7 +22,7 @@ function draw() {
 
 function start() {
   main = new BrowserWindow({
-    width: 1360, height: 860, minWidth: 420, minHeight: 500, title: 'pingScreener', backgroundColor: '#111213', autoHideMenuBar: true,
+    width: 1360, height: 860, minWidth: 420, minHeight: 500, title: 'pingScreener', backgroundColor: '#111213', autoHideMenuBar: true, ...(fs.existsSync(ICON) ? { icon: ICON } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, backgroundThrottling: false }, // импульсы ловятся и в свёрнутом окне
   });
   main.removeMenu();
