@@ -86,10 +86,11 @@ main.open .wide{display:none}
 #chartMsg{position:absolute;z-index:4;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted);pointer-events:none}
 #chartMsg button{pointer-events:auto;justify-self:center}
 @media(max-width:800px){
+  body:has(main.open) .top{display:none}
   .top{gap:6px 10px;padding:6px 8px}.filters{gap:6px 8px}.filters input{width:50px}.filters .btn,.right .btn{padding:0 8px}
   .right{margin-left:0}
   main.open{flex-direction:column}
-  main.open #chartPane{flex:1 1 62%}main.open #listPane{flex:0 0 34%;border-left:0;border-top:1px solid var(--line)}
+  main.open #chartPane{flex:1 1 68%}main.open #listPane{flex:0 0 30%;border-left:0;border-top:1px solid var(--line)}
   main:not(.open) .row{grid-template-columns:22px minmax(0,1.5fr) repeat(4,minmax(0,1fr));column-gap:6px;font-size:12px}
   .wide{display:none}
 }
@@ -97,3 +98,5 @@ main.open .wide{display:none}
 #tvBox{flex:1;min-height:0;position:relative}
 #tvBox .tradingview-widget-container,#tvBox .tradingview-widget-container__widget{width:100%;height:100%}
 #tvBox .fail{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--muted);text-align:center;padding:20px}
+#engine{margin-bottom:4px;gap:4px}#engine button{border:1px solid var(--line)}
+#closeChart{position:sticky;right:0;background:var(--panel);flex:none}#closeChart:hover{background:var(--hover)}

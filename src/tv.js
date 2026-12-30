@@ -19,7 +19,9 @@ class TvChart {
     s.textContent = JSON.stringify({
       autosize: true, symbol: `BINANCE:${symbol}.P`, interval: TV_INTERVAL[tf], timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC',
       theme: isDark(c.bg) ? 'dark' : 'light', backgroundColor: c.bg, gridColor: c.grid, style: '1', locale: 'ru',
-      hide_side_toolbar: false, hide_top_toolbar: false, allow_symbol_change: false, withdateranges: true, save_image: true, support_host: 'https://www.tradingview.com',
+      // только сам график: панели, легенда и объём TradingView скрыты
+      hide_top_toolbar: true, hide_side_toolbar: true, hide_legend: true, hide_volume: true, withdateranges: false,
+      save_image: false, allow_symbol_change: false, details: false, hotlist: false, calendar: false, support_host: 'https://www.tradingview.com',
     });
     s.onerror = () => { if (this.key === key) { this.key = ''; this.onFail(this.box); } };
     host.append(inner, s); this.box.replaceChildren(host);
